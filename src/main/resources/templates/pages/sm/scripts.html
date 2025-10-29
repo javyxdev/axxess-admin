@@ -1,0 +1,91 @@
+<script type="text/javascript" th:inline="javascript" xmlns:th="https://www.thymeleaf.org">
+
+    const TABLE_ID = '#ordenesDt';
+    const URL_EDIT = /*[[@{/sm/index/}]]*/ null;
+    const FORM_OPERACION = '#formOperacion';
+    const  CAN_EDIT = /*[[${#authorization.expression("hasAuthority('WEB008')")}]]*/false;
+    const  CAN_PRINT = /*[[${#authorization.expression("hasAuthority('WEB011')")}]]*/false;
+
+    function renderActions(data, type, row, meta) {
+        let html = '';
+        html += CAN_EDIT ?' <a data-rel="tooltip" data-placement="left"  onclick="editReg(' + meta.row + ')" title="Editar" href="#" class="m-2"><i class="fa fa-edit text-blue-m1 text-120"></i></a>':'';
+        if (row.documentoEmitido) {
+            let reportURL = /*[[@{/sm/print}]]*/'';
+            reportURL += '/' + row.idOperacionFactura;
+            html += CAN_PRINT ?' <a data-rel="tooltip" data-placement="left" title="Imprimir Documento Fiscal" target="_blank" href="' + reportURL + '" class="m-2"><i class="fa fa-file-pdf text-blue-m1 text-120"></i></a>':'';
+        } /*else {
+            html += ' <a data-rel="tooltip" data-placement="left"  onclick="generarDocFiscal(' + meta.row + ')" title="Generar Documento Fiscal" href="javascript:void(0)" class="m-2"><i class="fa fa-receipt text-blue-m1 text-120"></i></a>';
+        }*/
+        return html;
+    }
+
+    function editReg(row) {
+        let data = $(TABLE_ID).DataTable().row(row).data();
+        let id = data.idOperacion;
+        window.location.href = URL_EDIT + id;
+    }
+
+    function generarDocFiscal(row) {
+        let data = $(TABLE_ID).DataTable().row(row).data();
+        populateForm($(FORM_OPERACION)[0], data);
+        $(FORM_OPERACION).submit();
+    }
+
+
+    jQuery(function ($) {
+
+        $(TABLE_ID).DataTable({
+            ajax: /*[[@{/sm/dt}]]*/'',
+            serverSide: true,
+            columns: [
+
+                {
+                    data: 'fechaOperacion'
+                }
+                , {
+                    data: 'numDocumento'
+                }
+                , {
+                    data: 'nombreProveedor'
+                }, /*{
+                    data: 'formaPago'
+                }
+                ,*/ {
+                    data: 'estado'
+                }, /*{
+                    data: 'documentoEmitido'
+                }, {
+                    data: 'sucursal'
+                }
+                ,*/ {
+                    data: 'idOperacion',
+                    searchable: false,
+                    orderable: false,
+                    render: renderActions
+                }
+                , {
+                    data: 'idOperacionFactura',
+                    visible:false
+                }
+            ],
+            order: [
+                [
+                    0, 'desc'
+                ]
+            ]
+        });
+
+        $(FORM_OPERACION).validate({
+            submitHandler: function (form) {
+                let url = $(form).attr('action');
+                let data = $(form).serialize()
+                showConfirmMessage('Desea Generar Documento Fiscal', function () {
+                    ajaxPostCall(url, data, null, function (result) {
+                        $(TABLE_ID).DataTable().ajax.reload(null, false);
+                    });
+                });
+            }
+        });
+
+    });
+</script>

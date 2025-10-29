@@ -1,0 +1,178 @@
+<script type="text/javascript" th:inline="javascript" xmlns:th="https://www.thymeleaf.org">
+
+    const TABLE_ID = '#dteTable';
+    const URL_EDIT = /*[[@{/clientes/}]]*/ null;
+    URL_EDIT1 = /*[[@{/enviosclientes/edit/}]]*/ null;
+    const FORM_DELETE_ID = '#formClientesTiposEnviosDte';
+    const CAN_EDIT = true;
+    const CAN_DELETE = true;
+    const urlTipoEnvioSelect = /*[[@{/envios/selectTiposEnvios/}]]*/ null;
+
+
+
+
+
+    function renderActions(data, type, row, meta) {
+        let html = '';
+        html += CAN_EDIT ? ' <a data-rel="tooltip" data-placement="left" onclick="editarDte(' + meta.row + ')" title="Editar" href="javascript:void(0)" class="m-2"><i class="fa fa-edit text-blue-m1 text-120"></i></a>' : '';
+        html += CAN_DELETE ? ' <a data-rel="tooltip" data-placement="left"  onclick="delReg(' + meta.row + ')" title="Eliminar" href="#" class="m-2"><i class="fa fa-trash text-blue-m1 text-120"></i></a>' : '';
+        return html;
+    }
+
+    function edit(row) {
+        let data = $(TABLE_ID).DataTable().row(row).data();
+        let id = data.idCliente;
+        window.location.href = URL_EDIT + id;
+    }
+
+    function delReg(row) {
+        let rowData = $(TABLE_ID).DataTable().row(row).data();
+        populateForm($(FORM_DELETE_ID)[0], rowData);
+        let url = /*[[@{/enviosclientes/delete}]]*/'';
+        let data = $(FORM_DELETE_ID).serialize();
+        showConfirmMessage('Desea Eliminar el Cliente: ' + rowData.nombreContacto, function () {
+            ajaxPostCall(url, data, null, function (result) {
+                $(TABLE_ID).DataTable().ajax.reload(null, false);
+            });
+        });
+    }
+
+
+
+
+
+    jQuery(function ($) {
+        var url = window.location.href;
+        var partesURL = url.split('/');
+        var valorCapturado = partesURL[partesURL.length - 1];
+
+        $(TABLE_ID).DataTable({
+
+            ajax:{
+                url: /*[[@{/enviosclientes/datosCliente}]]*/'',
+                data:{ idCliente: valorCapturado},
+            },
+
+
+            serverSide: true,
+            columns: [
+
+                {
+                    data: 'idClienteTipoEnvioDte'
+                }, {
+                    data: 'nombreContacto'
+                }
+                , {
+                    data: 'cargoPuestoLab'
+                }, {
+                    data: 'farTiposEnviosDte.nombreTipoEnvioDte'
+                }, {
+                    data: 'envioA'
+                }, {
+                    data: 'telefono'
+                }
+                , {
+                    data: 'idClienteTipoEnvioDte',
+                    searchable: false,
+                    orderable: false,
+                    render: renderActions
+                }
+            ],
+            order: [
+                [
+                    0, 'desc'
+                ]
+            ]
+        });
+
+    });
+
+
+    function agregarDte() {
+        $("#nombreContacto").val(null);
+        $("#cargoPuestoLab").val(null);
+        $("#idClienteTipoEnvioDte").val(null);
+        $("#envioA").val(null);
+
+        $('#dteModal').modal('show');
+
+
+    }
+
+    function editarDte(row) {
+        let data = $(TABLE_ID).DataTable().row(row).data();
+        let id = data.idClienteTipoEnvioDte;
+
+
+        $.ajax({
+            type: 'GET',
+            url: URL_EDIT1 + id,
+
+            success: function (response) {
+
+
+                $("#nombreContacto").val(response.nombreContacto);
+                $("#cargoPuestoLab").val(response.cargoPuestoLab);
+                $("#idClienteTipoEnvioDte").val(response.idClienteTipoEnvioDte);
+                $("#envioA").val(response.envioA);
+                $("#farClientes").val(response.farClientes.idCliente);
+               let envio= response.farTiposEnviosDte.idTipoEnvioDte;
+                if(envio != null){
+                    seleccionaEnvio(envio)
+                }
+
+
+
+
+            },
+            error: function (x, e, thrownError) {
+                Swal.fire({title: "¡Error!", text: "Error interno del servidor.", type: 'error'});
+            }
+
+        });
+
+        $('#dteModal').modal('show');
+
+
+    }
+
+    function seleccionaEnvio(envio) {
+
+        $.ajax({
+            type: 'GET',
+            url: urlTipoEnvioSelect,
+            data: {skTipoEnvio: envio},
+            success: function (response) {
+                var obj = response;
+                // Create a DOM Option and pre-select by default
+                var newOption = new Option(obj.nombreTipoEnvioDte, obj.idTipoEnvioDte, true, true);
+                // Append it to the select
+                $('#farTiposEnviosDte').append(newOption).trigger('change');
+            },
+            error: function (x, e, thrownError) {
+                Swal.fire({title: "¡Error!", text: "Error interno del servidor.", type: 'error'});
+            }
+
+        });
+        }
+
+    $("#farTiposEnviosDte").on("change", function () {
+        let env = $(this).find('option:selected').text();
+
+        if  (env === 'WhatsApp') {
+            $("#divTelefono").show();
+            $("#divEnvio").hide();
+        }else if(env === 'Email') {
+            $("#divTelefono").hide();
+            $("#divEnvio").show();
+        }else {
+            $("#divEnvio").hide();
+            $("#divTelefono").hide();
+        }
+
+    });
+
+
+
+
+</script>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title layout:title-pattern="$LAYOUT_TITLE - $CONTENT_TITLE" th:text="#{app.name}"></title>
+    <th:block th:insert="layouts/fragments/head"/>
+</head>
+
+<body th:with="currentURL=${#httpServletRequest.requestURI}" >
+<div class="body-container">
+    <th:block th:insert="layouts/fragments/navbar"/>
+
+    <div class="main-container">
+
+        <div id="sidebar" class="sidebar sidebar-fixed expandable sidebar-default d-none d-xl-block">
+            <th:block th:insert="layouts/fragments/sidebar"/>
+        </div><!-- /#sidebar -->
+
+        <div role="main" class="main-content">
+            <div class="d-none content-nav mb-1 bgc-grey-l4">
+                <th:block th:insert="layouts/fragments/content-nav"/>
+            </div><!-- breadcrumbs -->
+
+            <div layout:fragment="body" class="page-content container">
+            </div><!-- /.page-content -->
+
+            <th:block th:insert="layouts/fragments/footer"/>
+        </div><!-- /main -->
+
+        <!-- <th:block th:insert="layouts/fragments/settings-box"/>-->
+    </div><!-- /.main-container -->
+
+
+    <th:block th:insert="layouts/fragments/tail"/>
+
+</div><!-- /.body-container -->
+</body>
+</html>

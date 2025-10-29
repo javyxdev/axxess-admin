@@ -1,0 +1,87 @@
+<div class="modal fade modal-lg" id="selectProductModal" tabindex="-1" role="dialog"
+     aria-labelledby="selectProductLabel"
+     aria-hidden="true">
+    <div class="modal-dialog " role="document">
+        <div class="modal-content">
+            <form id="formSelectProducts" th:action="@{/operacion-detalle/save}" method="post">
+
+                <input type="hidden" name="idOperacion" th:value="${farOperaciones.idOperacion}"/>
+                <input type="hidden" id="idTipoCliente" name="idTipoCliente"
+                       th:value="${farOperaciones.farClientes.idTipoCliente}"/>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="selectProductLabel">Seleccionar</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group row">
+                        <div class="col-sm-1 col-form-label text-sm-right pr-0">
+                            <label class="mb-0" for="scanned-product">Producto (Escanear)</label>
+                        </div>
+                        <div class="col-sm-11 tag-input-style">
+                            <input type="text" id="scanned-product" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-sm-1 col-form-label text-sm-right pr-0">
+                            <label class="mb-0">Producto (Buscar)</label>
+                        </div>
+
+                        <div class="col-sm-10 tag-input-style" id="select-product-parent">
+                            <select id="products" name="idProducto" class="select2 form-control" required
+                                    th:data-ajax--url="@{/productos/s2-pos}" data-allow-clear="true">
+                            </select>
+                        </div>
+                        <div class="col-sm-1">
+                            <button onclick="showScanner()" type="button" class="btn btn-primary"><i
+                                    class="fa fa-camera"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div id="reader" class="col-12"></div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-sm-1 col-form-label text-sm-right pr-0">
+                            <label for="cantidad" class="mb-0">Cantidad</label>
+                        </div>
+
+                        <!--<div class="col-sm-3 tag-input-style">
+                            <input data-inputmask="'alias': 'currency'"
+                                   class="form-control  mask"
+                                   name="cantidad" id="cantidad" required/>
+                        </div>-->
+
+                        <div class="col-sm-3 tag-input-style">
+                            <input data-inputmask="'alias': 'currency'" class="form-control mask" id="cantidad" name="cantidad" type="text" value="" >
+                        </div>
+
+                        <div class="col-sm-1 col-form-label text-sm-right pr-0">
+                            <label for="precioConIVA" class="mb-0">Precio</label>
+                        </div>
+
+                        <div class="col-sm-3 tag-input-style">
+                            <input th:data-inputmask="${'''alias'': ''currency'', ''prefix'':''' + #messages.msg('defaultCurrency') + ''''}"
+                                   class="form-control  mask"
+                                   id="precioConIVA" readonly/>
+                        </div>
+                        <div class="col-sm-1 col-form-label text-sm-right pr-0">
+                            <label for="existencia" class="mb-0">Existencia</label>
+                        </div>
+
+                        <div class="col-sm-3 tag-input-style ">
+                            <input data-inputmask="'alias': 'currency'"
+                                   class="form-control  mask"
+                                   id="existencia" readonly/>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

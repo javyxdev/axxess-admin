@@ -1,0 +1,69 @@
+<script type="text/javascript" th:inline="javascript" xmlns:th="https://www.thymeleaf.org">
+    const ID_TIPO_PROMOCION = /*[[${farProductosPromocionesTipos != null ? farProductosPromocionesTipos.idTipoPromocion:null}]]*/null;
+    const URL_EDIT = /*[[@{/promociones/{idTipoPromocion}/(idTipoPromocion=${farProductosPromocionesTipos.idTipoPromocion})}]]*/ null;
+    const TABLE_ID = '#farProductosPromocionesDt';
+
+    const  CAN_EDIT = /*[[${#authorization.expression("hasAuthority('WEB003')")}]]*/false;
+
+    function renderActions(data, type, row, meta) {
+        let html = '';
+        html += CAN_EDIT ? ' <a data-rel="tooltip" data-placement="left" onclick="edit(' + meta.row + ')" title="Editar" href="javascript:void(0)" class="m-2"><i class="fa fa-edit text-blue-m1 text-120"></i></a>':'';
+        return html;
+    }
+
+    function edit(row) {
+        let data = $(TABLE_ID).DataTable().row(row).data();
+        let id = data.idProductoPromocion;
+        window.location.href = URL_EDIT + id;
+    }
+
+    jQuery(function ($) {
+        $(TABLE_ID).DataTable({
+            ajax: {
+                url:/*[[@{/promociones/dt}]]*/'',
+                data: {idTipoPromocion: ID_TIPO_PROMOCION}
+            },
+            serverSide: true,
+            columns: [
+
+                {
+                    data: 'codigoPromocion'
+                }
+                , {
+                    data: 'descripcionPromocion'
+                }
+                , {
+                    data: 'estado'
+                }
+                , {
+                    data: 'farClientesTiposPrecios.descripcion'
+                }
+                , {
+                    data: 'prioridad'
+                }
+                , {
+                    data: 'farProductosPromocionesValidez.fechaInicio'
+                }
+                , {
+                    data: 'farProductosPromocionesValidez.fechaFin'
+                }
+                , {
+                    data: 'idProductoPromocion',
+                    searchable: false,
+                    orderable: false,
+                    render: renderActions
+                }
+                , {
+                    data: 'idProductoPromocion',
+                    visible: false
+                }
+            ],
+            order: [
+                [
+                    8, 'desc'
+                ]
+            ]
+        });
+
+    });
+</script>

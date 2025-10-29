@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html layout:decorate="~{layouts/main}" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="https://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<th:block layout:fragment="vendor-stylesheets">
+    <th:block th:insert="pages/fragments/charts/stylesheet"/>
+</th:block>
+<head>
+    <title>&Oacute;rdenes</title>
+</head>
+<body>
+<div layout:fragment="body">
+    <div class="page-header">
+        <h1 class="page-title text-primary-d2">
+            Resultados
+            <small class="page-info ml-0 text-secondary-d1">
+                y diagramas
+            </small>
+        </h1>
+    </div>
+
+
+
+  <!--  <div class="alert bgc-primary-l3 brc-primary-m3 d-flex align-items-center mx-3" role="alert">
+        <i class="fas fa-info-circle mr-3 fa-2x text-blue"></i>
+        <div>
+            You can use any chart drawing plugin with Ace. Below is only a few examples.
+        </div>
+    </div>-->
+
+    <div class=" mt-3 mt-lg-4 border-1 radius-3px brc-grey-l1 pt-35 pb-25 px-2 shadow-md bgc-grey-l5">
+
+        <div class="row">
+            <div class="col-lg-11">
+                <div class="row mx-0 h-100">
+                    <div class="col-12">
+                        <div class="d-flex border-b-1 brc-secondary-l2 mb-425">
+                            <h4 class="d-inline-block flex-grow-1 mr-3 text-secondary-d1 text-120 px-2 pt-2 pb-2">Ventas <span class="text-grey-m1 text-80">vs</span> Compras</h4>
+                           <!-- <button class="ml-auto align-self-start btn btn-outline-blue btn-h-outline-primary btn-a-outline-primary d-inline-flex align-items-center pr-3 pl-1px py-1px btn-bold">
+                          <span class="bgc-blue-l2 h-4 px-25 pt-1 mr-25 border-1">
+					<i class="fa fa-copy text-110 mt-3px"></i>
+				</span>
+                                View Report
+                            </button>-->
+                        </div>
+
+                        <div class="row mb-3 mx-2 px-0 border-b-11 brc-grey-l3">
+                            <div class="col-6 px-0">
+                                <span class="text-120 opacity-2">$</span>
+                                <span class="text-secondary-d3 text-160" th:text="${dataVentasVsCompras != null ? dataVentasVsCompras.get('sumVentas'):''}">
+
+                </span>
+                                <span class="text-grey-m1 ml-1">Ventas</span>
+                              <!--  <span class="d-block d-sm-inline text-success ml-2 mt-2 text-600">(+9.75% <i class="fas fa-caret-up text-120"></i>)</span>-->
+                            </div>
+
+                            <div class="col-6 px-0 text-right">
+                                <span class="text-120 opacity-2">$</span>
+                                <span class="text-secondary-d2 text-140" th:text="${dataVentasVsCompras != null ? dataVentasVsCompras.get('sumCompras'):''}">
+
+                </span>
+                                <span class="text-grey-m1 ml-1">Compras</span>
+                                <!--<span class="d-block d-sm-inline text-orange-d1 ml-2 mt-2 text-600 text-95">(+1.26% <i class="fas fa-caret-up text-120"></i>)</span>-->
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="col-12 px-0 px-md-3">
+                        <div>
+                            <canvas class="mw-100 mt-3" id="saleschart" height="150"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!--<div class="col-12 col-lg-6">
+                <div class="py-25 px-1 mb-2 pos-rel mt-4 mt-lg-0">
+                    <div class="d-none d-lg-block position-tl h-100 border-l-1 brc-grey-l2 py-1px"></div>
+                    <div class="d-lg-none position-tl w-100 border-t-1 brc-grey-l2 py-1px"></div>
+
+                    <div class="d-flex px-2 border-b-1 brc-secondary-l2 mb-425">
+                        <h4 class="text-secondary-d1 text-125 mb-25">Pageviews
+                            <span class="d-block d-sm-inline text-success text-75">~ 30k today</span>
+                        </h4>
+                        <div class="ml-auto">
+                            <div data-toggle="buttons" class="btn-group  btn-group-toggle">
+                                <label class="btn btn-xs btn-brc-tp btn-outline-default btn-h-outline-default active radius-1">
+                                    <input name="pageview" type="radio" value="1" checked autocomplete="off" />
+                                    Day
+                                </label>
+
+                                <label class="btn btn-xs btn-brc-tp btn-outline-default btn-h-outline-default radius-1">
+                                    <input name="pageview" type="radio" value="2" autocomplete="off" />
+                                    Week
+                                </label>
+
+                                <label class="btn btn-xs btn-brc-tp btn-outline-default btn-h-outline-default radius-1">
+                                    <input name="pageview" type="radio" value="3" autocomplete="off" />
+                                    Month
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <canvas id="pageviewschart" style="height: 160px; width: 100%;"></canvas>
+                </div>
+
+                <div class="w-100 border-t-1 brc-grey-l2"></div>
+
+                <div class="px-3 mt-2 pos-rel">
+                    <div class="d-none d-lg-block position-tl h-100 border-l-1 brc-grey-l2 py-1px"></div>
+                    <div class="row">
+                        <div class="col-12 col-md-6 py-25 pos-rel">
+                            <div class="mx-2 text-secondary-d1 mb-2 text-right">
+                                <i class="fa fa-arrow-down rotate-45"></i>
+                                Traffic Sources
+                            </div>
+                            <canvas id="piechart" height="170"></canvas>
+                        </div>
+                        <div class="col-12 col-md-6 py-25 pos-rel">
+                            <div class="mx-2 text-secondary-d1 mb-2">
+                                User Devices
+                                <i class="fa fa-arrow-down rotate-n45"></i>
+                            </div>
+                            <canvas id="piechart2" height="170"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>-->
+        </div>
+
+    </div>
+
+    <div class="card radius-0 border-0">
+        <div class="card-body">
+            <div class="row">
+               <!-- <div class="col-md-4">
+                    <h5 class="bgc-warning-tp1 text-white lighter-2 py-2 pl-4 mb-2 border-0">Ventas de la Semana</h5>
+                    <div class="bg-white p-2 brc-warning-m4 border-2">
+                        <canvas id="piechart" height="200"></canvas>
+                    </div>
+                </div>
+-->
+                <div class="mt-3 mt-md-0 col-lg-11">
+                    <h5 class="bgc-success-tp1 text-white lighter-2 py-2 pl-4 mb-2 border-0">Ventas Semanales</h5>
+                    <div class="bg-white p-2 brc-success-m4 border-2">
+                        <canvas id="mixchart" height="155"></canvas>
+                    </div>
+                </div>
+
+               <!-- <div class="mt-3 mt-md-0 col-md-3">
+                    <h5 class="bgc-purple-tp1 text-white lighter-2 py-2 pl-4 mb-2 border-0">Misc</h5>
+                    <div id="progress-chart" class="bg-white p-2 brc-purple-m4 border-2 pos-rel">
+
+                    </div>
+                </div>-->
+            </div>
+        </div>
+    </div>
+
+    <br />
+
+
+    <!--<div class="card radius-3px">
+        <div class="card-body bgc-grey-l5">
+            <div class="row">
+                <div class="col-md-6 mt-2 mt-md-0">
+                    <div class="col-12">
+                        <h4 class="text-blue-m1 py-2 mb-3">Ventas Mensuales</h4>
+                    </div>
+                    <div class="col-12 bg-white p-3 border-1 brc-grey-l2">
+                        <div id="sales-chart" style="height: 230px"></div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mt-2 mt-md-0">
+                    <div class="col-12">
+                        <h4 class="text-danger-m1 py-2 mb-3">Ventas Anuales &lt;!&ndash;<small class="text-muted">using SVG</small>&ndash;&gt;</h4>
+                    </div>
+                    <div class="col-12 bg-white pt-4 pr-4 pb-0 pl-0 border-1 brc-grey-l2">
+                        <div id="my-chart" class="ct-chart ct-perfect-fourth"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>-->
+
+    <br />
+
+<!--    <div class="card">
+        <div class="card-header">
+            <h5 class="cart-title text-orange-d2">Google Charts</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-5 col-12">
+                    <div id="google_chart_gauge"></div>
+                    <hr />
+                    <div id="google_chart_tree" style="width: 300px; height: 200px;"></div>
+                </div>
+
+                <div class="offset-md-1">
+
+                </div>
+
+                <div class="col-md-6 col-12">
+                    <div id="google_chart_region"></div>
+                </div>
+            </div>
+        </div>
+    </div>-->
+
+
+</div>
+<th:block layout:fragment="vendor-scripts">
+    <th:block th:insert="pages/fragments/charts/scripts"/>
+</th:block>
+<th:block layout:fragment="custom-scripts">
+    <th:block th:insert="pages/pos/charts/scripts"/>
+</th:block>
+</body>
+</html>

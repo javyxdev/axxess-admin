@@ -1,0 +1,16 @@
+
+j
+java:S1128"MRemove this unused import 'org.springframework.security.core.Authentication'.(ñıÓ“8ôœÈë˜2
+s
+java:S1128"QRemove this unused import 'sv.com.wingssystems.agelsa.config.SpringSecurityUser'.(º…Ã«ùÿÿÿÿ8õœÈë˜2
+l
+java:S1128	"JRemove this unused import 'sv.com.wingssystems.agelsa.domain.BclClientes'.(ÑÀÂŒøÿÿÿÿ8öœÈë˜2
+r
+java:S1128
+"PRemove this unused import 'sv.com.wingssystems.agelsa.domain.BclClientesMarcas'.(Ä²øëÿÿÿÿÿ8öœÈë˜2
+l
+java:S1128"JRemove this unused import 'sv.com.wingssystems.agelsa.domain.FarUsuarios'.(›Ã®üÿÿÿÿ8öœÈë˜2
+|
+java:S1128"_Remove this unused import 'sv.com.wingssystems.agelsa.utils.specificationbuilder.RelationType'.(†˜•İ8÷œÈë˜2
+M
+java:S1128"+Remove this unused import 'java.util.List'.(Õë±Äøÿÿÿÿ8÷œÈë˜2

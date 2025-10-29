@@ -1,0 +1,612 @@
+<script type="text/javascript" th:inline="javascript" xmlns:th="https://www.thymeleaf.org">
+
+    const TABLE_ID = '#farProductosPosDt';
+    const FORM_PRODUCT = '#formSelectProducts';
+    const FORM_SALDO = '#formObtenerSaldoDisponible';
+    const FORM_OPERACION = '#formOperacion';
+    const FORM_ELIMINAR_ITEMS = '#formElimninarItems';
+    const FORM_ONCHANGE_CLIENTE = '#formOnChangeOperacionCliente';
+    const FORM_UPDATE = '#formOperacionDetalle';
+    const MODAL_ID = '#selectProductModal';
+    let sendindForm = false;
+    let html5QrcodeScanner = null;
+    let deleted = [];
+    const READ_ONLY = [[${readOnly}]];
+    const urlSaveFaOperaciones = /*[[@{/pos/save}]]*/"";
+    const urlReporteTiquete = /*[[@{/reportes/reportetiquete/}]]*/"";
+    const URL_TIPOS_ENVIOS = /*[[@{/enviosclientes/}]]*/;
+
+    function renderDt(data) {
+        $(TABLE_ID).DataTable({
+            data: data,
+            dom:
+                "<'row'<'col-12 col-sm-6'lf><'col-12 col-sm-6 text-center text-sm-right table-tools-col'>>" +
+                "<'row'<'col-12'tr>>" +
+                "<'row'<'col-12 col-md-5'i><'col-12 col-md-7'p>>",
+            paging: false,
+            columnDefs: [
+                {
+                    targets: [3, 4, 5, 6]
+                    , className: 'text-right'
+                    , render: $.fn.dataTable.render.number(',', '.', 2, CURRENCY)
+                }
+            ],
+            footerCallback: function (row, data, start, end, display) {
+                getTotalVenta(this.api());
+            },
+            columns: [
+                {
+                    data: 'unidadesVendidas',
+                    className: 'text-right',
+                    render: renderInputNumber
+                }/*,
+                {
+                    data: 'codigoProducto'
+                }*/
+                , {
+                    data: 'descripcionProducto'
+                }, {
+                    data: 'descuento',
+                    visible: false
+                }, {
+                    data: 'precioVenta'
+                }, {
+                    data: 'exenta',
+                    visible: false
+                }, {
+                    data: 'gravada',
+                    visible: false
+                }, {
+                    data: 'total'
+                }
+                , {
+                    data: 'idTransaccion',
+                    render: renderActions
+                }
+            ],
+            order: [
+                [
+                    6, 'asc'
+                ]
+            ]
+        }).on('draw.dt', function () {
+            maskInputs();
+            calculateAvailableCredit();
+            touchSpinInit();
+            html5QrCodeControl();
+        }).on('responsive-display', function () {
+            maskInputs();
+        }).on('init.dt', function () {
+            addButton();
+        });
+    }
+
+    function getTotalVenta(api) {
+        // Total over all pages
+        let total = api
+            .column(6)
+            .data()
+            .reduce(function (a, b) {
+                return a + b;
+            }, 0);
+        total = Math.round((total + Number.EPSILON) * 100) / 100;
+        /*$(api.column(6).footer()).html(
+            CURRENCY + total
+        );*/
+        $('#totalConIva').val(total);
+        $('#sumTotal').html(CURRENCY + total);
+        return total;
+    }
+
+    function calculateAvailableCredit() {
+        let cliente = $('#farClientes').select2('data');
+        if (!jQuery.isEmptyObject(cliente)) {
+            $('#total').val(getTotalVenta($(TABLE_ID).DataTable()));
+            $('#idCliente').val(cliente[0].id);
+            $(FORM_SALDO).submit();
+        }
+    }
+
+    function maskInputs() {
+        $(".mask").inputmask({
+            removeMaskOnSubmit: true,
+            onKeyDown: function (event, buffer, caretPos, opts) {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    $(this).trigger("blur");
+                }
+                return this;
+            }
+        });
+    }
+
+    function renderInputNumber(data, type, row, meta) {
+        let html = '';
+        if (READ_ONLY) {
+            html += data;
+        } else {
+            let dataSrc = $(TABLE_ID).DataTable().column(meta.col).dataSrc();
+            html += '<input onblur="onChangeNumber(this)" data-src="' + dataSrc + '" data-row="' + meta.row + '" class="mask touchspinselector number-grid" data-inputmask="\'alias\': \'currency\'" "' + '" value="' + data + '" />';
+        }
+        return html;
+    }
+
+    function touchSpinInit(){
+        $(".touchspinselector").TouchSpin({
+            verticalbuttons: true,
+
+            buttondown_class: 'btn btn-xs btn-primary',
+            buttonup_class: 'btn btn-xs btn-primary',
+
+            verticaldownclass: '',
+            verticalupclass: '',
+
+            verticaldown: '<i class="fa fa-caret-down"></i>',
+            verticalup: '<i class="fa fa-caret-up"></i>',
+        });
+        $('.number-grid').on('touchspin.on.stopupspin', function() {
+            handleChangeInput(this);
+        });
+        $('.number-grid').on('touchspin.on.stopdownspin', function() {
+            handleChangeInput(this);
+        });
+    }
+
+    function  handleChangeInput(input){
+        console.log("asi si funciona tipo");
+        let dataSrc = $(input).data('src');
+        let row = $(input).data('row')
+        let value = parseFloat($(input).inputmask('unmaskedvalue'));
+        let rowData = $(TABLE_ID).DataTable().row(row).data();
+        rowData[dataSrc] = value;
+        $(TABLE_ID).DataTable().row(row).data(rowData).draw();
+        populateForm($(FORM_UPDATE)[0], rowData);
+        $(FORM_UPDATE).submit();
+    }
+
+    function onChangeNumber(input) {
+        handleChangeInput(input);
+    }
+
+    function renderActions(data, type, row, meta) {
+        let html = '';
+        if (!READ_ONLY) {
+            html += ' <a data-rel="tooltip" data-placement="left"  onclick="deleteDetail(' + meta.row + ')" title="Eliminar" href="javascript:void(0)" class="m-2"><i class="fa fa-window-close text-blue-m1 text-120"></i></a>';
+        }
+        return html;
+    }
+
+    function deleteDetail(row) {
+        let rowData = $(TABLE_ID).DataTable().row(row).data();
+        populateForm($(FORM_UPDATE)[0], rowData);
+        $(FORM_UPDATE + " input[name='estadoItem']").val('E');
+        showConfirmMessage('Desea Eliminar ' + rowData.descripcionProducto + '?', function () {
+            $(FORM_UPDATE).submit();
+        });
+
+    }
+
+    function addButton() {
+        if (!READ_ONLY) {
+            $(TABLE_ID + '_wrapper .table-tools-col')
+                .append('<button class="btn btn-sm btn-primary ml-1" onclick="showSelectProductModal()" type="button">\n' +
+                    '                                        <i class="fa fa-plus"></i> Agregar Producto\n' +
+                    '                                    </button>\n');
+        }
+    }
+
+    function showSelectProductModal() {
+        $(MODAL_ID).modal('show');
+        resetFormData($(FORM_PRODUCT), 'input[name="idTipoCliente"],input[name="idOperacion"],input[name="cantidad"]');
+        $("#cantidad").val(1);
+    }
+
+    function reloadDataDt() {
+        $.ajax({
+            type: "GET",
+            url: /*[[@{/operacion-detalle/dtJson}]]*/'',
+            data: {'idOperacion': /*[[${farOperaciones.idOperacion != null? farOperaciones.idOperacion : 0}]]*/0},
+            dataType: 'json',
+            success: function (obj, textstatus) {
+                $(TABLE_ID).DataTable().clear();
+                $(TABLE_ID).DataTable().rows.add(obj);
+                $(TABLE_ID).DataTable().draw();
+            },
+            error: function (obj, textstatus) {
+                alert(obj.msg);
+            }
+        });
+    }
+
+    function executeSearchProduct(idProducto){
+        $.ajax({
+            type: "GET",
+            url: /*[[@{/productos/get}]]*/'',
+            data: {'idProducto': idProducto},
+            dataType: 'json',
+            success: function (obj, textstatus) {
+                // Set the value, creating a new option if necessary
+                if ($('#products').find("option[value='" + obj.idProducto + "']").length) {
+                    $('#products').val(obj.idProducto).trigger('change');
+                } else {
+                    // Create a DOM Option and pre-select by default
+                    let newOption = new Option(obj.nombreProducto, obj.idProducto, true, true);
+                    // Append it to the select
+                    $('#products').append(newOption).trigger('change');
+                    $('#precioConIVA').val(obj.precioConIVA);
+                    $('#existencia').val(obj.existencia);
+                }
+                submitAfterScan(obj.existencia,idProducto);
+            },
+            error: function (obj, textstatus) {
+                swalWithBootstrapButtons.fire(
+                    'No encontrado',
+                    'Producto con codigo ' + idProducto + ' no encontrado',
+                    'error'
+                )
+            }
+        });
+    }
+
+    function onScanSuccess(decodedText, decodedResult) {
+        // handle the scanned code as you like, for example:
+        //console.log(`Code matched = ${decodedText}`, decodedResult);
+        //let codigos = $(TABLE_ID).DataTable().rows().data().pluck('codigoProducto');
+        //codigos = codigos.length > 0 ? codigos.toArray() : ['000'];
+        //if (!codigos.includes(decodedText)) {
+        html5QrcodeScanner.pause(true);
+        executeSearchProduct(decodedText);
+        /*}else{
+            swalWithBootstrapButtons.fire(
+                'Producto Repetido',
+                'Producto con codigo ' + decodedText + ' ya se encuentra en la venta',
+                'error'
+            )
+        }*/
+
+    }
+
+    function onScanFailure(error) {
+        // handle scan failure, usually better to ignore and keep scanning.
+        // for example:
+        console.warn(`Code scan error = ${error}`);
+    }
+
+    function showScanner() {
+        html5QrcodeScanner = new Html5QrcodeScanner(
+            "reader",
+            {fps: 10, qrbox: {width: 350, height: 350}},
+            /* verbose= */ false);
+        html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+    }
+
+    function html5QrCodeControl(){
+        if(html5QrcodeScanner != null){
+            html5QrcodeScanner.resume();
+        }
+    }
+
+    /** Función para ejecutar el envío del fomulario al terminar de escanear, validar si ya existe en el grid y aumentar la cantidad. */
+    function submitAfterScan(existencia, idProductoEscaneado){
+        if(existencia === 0){
+            swalWithBootstrapButtons.fire(
+                'Inventario Insuficiente',
+                'La cantidad ingresada excede la cantidad de inventario del producto.',
+                'error')
+        }else{
+            let codigos = $(TABLE_ID).DataTable().rows().data().pluck('codigoProducto');
+            codigos = codigos.length > 0 ? codigos.toArray() : ['000'];
+
+            if (!codigos.includes(idProductoEscaneado)) {
+                $("#formSelectProducts").submit();
+                $("#cantidad").val(1);
+            }else{
+                updateQtyProduct(idProductoEscaneado,1);
+            }
+        }
+    };
+
+    /** Función para ejecutar la actualización del detalle de la orden, si el producto
+     * ya se encuentra agregado aumenta la cantidad validando la existencia.*/
+    function updateQtyProduct(idProductoEscaneado,qtyUpdate){
+        $(TABLE_ID).DataTable().rows().data().each(function (rowData, index) {
+            if(rowData['codigoProducto'] === idProductoEscaneado){
+                let idRowToUpdate = rowData['idTransaccion'];
+                let updatedQty = 0;
+                updatedQty += parseFloat(rowData['unidadesVendidas']);
+                updatedQty += parseFloat(qtyUpdate);
+                populateForm($(FORM_UPDATE)[0], rowData);
+                $(FORM_UPDATE + " input[name='unidadesVendidas']").val(updatedQty);
+                $(FORM_UPDATE).submit();
+                $("#cantidad").val(1);
+            }
+        });
+    }
+
+    jQuery(function ($) {
+
+        $('#scanned-product').keypress(function(event){
+            let keycode = (event.keyCode ? event.keyCode : event.which);
+            if(keycode == '13'){
+                executeSearchProduct($(this).val() ?? '');
+            }
+        });
+
+        //$(".mask").inputmask();
+        $("#products")
+            .select2({
+                ajax: {
+                    data: function (params) {
+                        /*let codigos = $(TABLE_ID).DataTable().rows().data().pluck('codigoProducto')
+                            .filter(function (el) {
+                                return el != null;
+                            });*/
+                        return {
+                            q: params.term || '.*',
+                            page: params.page || 1,
+                            rows: 10
+                        };
+                    }
+                }
+            });
+
+        $('#products').on('select2:select', function (e) {
+            let data = e.params.data.extraData;
+            $('#precioConIVA').val(data.precioConIVA);
+            $('#existencia').val(data.existencia);
+        });
+
+        $("#farTipoOperaciones")
+            .select2({
+                ajax: {
+                    data: function (params) {
+                        return {
+                            q: params.term || '.*',
+                            page: params.page || 1,
+                            rows: 10
+                        };
+                    }
+                }
+            });
+
+        $.ajax({
+            type: "GET",
+            url: /*[[@{/operacion-detalle/dtJson}]]*/'',
+            data: {'idOperacion': /*[[${farOperaciones.idOperacion != null? farOperaciones.idOperacion : 0}]]*/0},
+            dataType: 'json',
+            success: function (obj, textstatus) {
+                renderDt(obj);
+            },
+            error: function (obj, textstatus) {
+                alert(obj.msg);
+            }
+        });
+
+        /** Función que captura el evento submit del formulario de productos,
+         * valida y verificia que si el producto ya se encuentra ingresado en el Grid se sume la nueva cantidad y no se agregen mas filas */
+
+        $(FORM_PRODUCT).validate({
+            rules: {
+                cantidad: {
+                    max: function () {
+                        return parseInt($('#existencia').val());
+                    }
+                }
+            },
+            submitHandler: function (form) {
+
+                let codigos = $(TABLE_ID).DataTable().rows().data().pluck('codigoProducto');
+                codigos = codigos.length > 0 ? codigos.toArray() : ['000'];
+
+                let idProductoEscaneado = $('#products').find(':selected').val();
+
+                if (!codigos.includes(idProductoEscaneado)) {
+                    let url = $(form).attr('action');
+                    let data = $(form).serialize()
+
+                    ajaxPostCall(url, data, null, function (result) {
+                        reloadDataDt();
+                        resetFormData($(FORM_PRODUCT), 'input[name="idTipoCliente"],input[name="idOperacion"]');
+                        $("#cantidad").val(1);
+                        $('#products').val(null).trigger('change');
+                    },false);
+                }else{
+                    updateQtyProduct(idProductoEscaneado,$("#cantidad").val());
+                    resetFormData($(FORM_PRODUCT), 'input[name="idTipoCliente"],input[name="idOperacion"]');
+                    $("#cantidad").val(1);
+                    $('#products').val(null).trigger('change');
+                }
+
+            }
+        });
+
+     /*   $(FORM_OPERACION).validate({
+            submitHandler: function (form) {
+                showConfirmMessage('Confirmar Operación', function () {
+                    sendindForm = true;
+                    form.submit();
+                });
+            }
+        }); */
+
+
+
+
+        $(FORM_UPDATE).validate({
+            submitHandler: function (form) {
+                let url = $(form).attr('action');
+                let data = $(form).serialize()
+                ajaxPostCall(url, data, null, function (result) {
+                    reloadDataDt();
+                }, false);
+            }
+        });
+
+        $(FORM_SALDO).validate({
+            submitHandler: function (form) {
+                let url = $(form).attr('action');
+                let data = $(form).serialize();
+                ajaxPostCall(url, data, null, function (result) {
+                    if (result.success) {
+                        let data = result.data;
+                        $("#creditodisp").val(data.creditoDisponible);
+                    }
+                }, false);
+            }
+        });
+
+        $(FORM_ELIMINAR_ITEMS).validate({
+            submitHandler: function (form) {
+                let url = $(form).attr('action');
+                let data = $(form).serialize();
+                ajaxPostCall(url, data, null, null, false);
+            }
+        });
+
+        $(FORM_ONCHANGE_CLIENTE).validate({
+            submitHandler: function (form) {
+                let url = $(form).attr('action');
+                let data = $(form).serialize();
+                ajaxPostCall(url, data, null, function (result) {
+                    if (result.success) {
+                        reloadDataDt();
+                    }
+                }, false, false);
+            }
+        });
+
+        $('#formGenerarDocFiscal').validate({
+            submitHandler: function (form) {
+                let url = $(form).attr('action');
+                let data = $(form).serialize()
+                showConfirmMessage('Desea Generar Documento Fiscal', function () {
+                    ajaxPostCall(url, data, null, function (result) {
+                        location.reload();
+                    });
+                });
+            }
+        });
+
+        $('#farClientes').on('select2:select', function (e) {
+            let data = e.params.data.extraData;
+            $('#idTipoClienteOld').val($('#idTipoCliente').val());
+            $('#idTipoClienteNew').val(data.idTipoCliente);
+            $(FORM_ONCHANGE_CLIENTE).submit();
+            if (data.idCliente > 1) {
+                $('#dui').val(data.dui);
+                $('#nit').val(data.nit);
+                $('#direccion').val(data.direccion);
+                $('#diascredito').val(data.diasCredito);
+                $('#saldoafavor').val(data.saldoAnticipo);
+                $('#row-nombre-cliente').addClass('d-none');
+            } else {
+                $('#dui').val(null);
+                $('#nit').val(null);
+                $('#direccion').val(null);
+                $('#diascredito').val(null);
+                $('#saldoafavor').val(null);
+                $('#row-nombre-cliente').removeClass('d-none');
+            }
+            $('#idTipoCliente').val(data.idTipoCliente)
+            calculateAvailableCredit();
+        });
+
+        showSelectProductModal();
+
+        $("#cantidad").TouchSpin({
+            initval: 1,
+            verticalbuttons: true,
+
+            buttondown_class: 'btn btn-xs btn-primary',
+            buttonup_class: 'btn btn-xs btn-primary',
+
+            verticaldownclass: '',
+            verticalupclass: '',
+
+            verticaldown: '<i class="fa fa-caret-down"></i>',
+            verticalup: '<i class="fa fa-caret-up"></i>',
+        });
+
+    });
+    window.onbeforeunload = function (e) {
+        if (sendindForm === false) {
+            $(FORM_ELIMINAR_ITEMS).submit();
+        }
+    };
+
+   /* $('#formOperacion').on('submit', function(e) {
+        e.preventDefault(); // Evitar el envío automático del formulario
+        $.ajax({
+            data: $("#formOperacion").serialize(),
+            url: urlSaveFaOperaciones,
+            type: "POST",
+            success: function (result) {
+
+                if (result.success === true) {
+                    Swal.fire({title: "¡Éxito!",
+                        text: result.message,
+                        icon: 'success',
+                        confirmButtonText: 'Aceptar'
+                    }).then(function (e) {
+                        const inputIdOperacion = document.getElementById('idOperacion');
+                        const reporteForm = document.getElementById('reporteForm');
+                        reporteForm.querySelector('#idOperacion').value = inputIdOperacion.value;
+                        reporteForm.submit();
+                    });
+
+
+
+                } else {
+                    Swal.fire({
+                        title: "Advertencía!",
+                        text: result.message,
+                        icon: 'question',
+                        showCancelButton: false,
+                        confirmButtonColor: "#3085d6",
+                        cancelButtonColor: '#d33',
+                        cancelButtonText: "Cancelar",
+                        confirmButtonText: "Aceptar",
+                        customClass: {
+                            actions: 'my-actions',
+                            cancelButton: 'order-1 left-gap',
+                            confirmButton: 'order-2',
+                        }
+                    })
+
+                }
+            },
+            error: function (x, e, thrownError) {
+                Swal.fire({title: "Error!", text: "Error interno del servidor.", type: 'error'});
+            }
+        });
+    }); */
+
+    $('#formOperacion').validate({
+        submitHandler: function (form) {
+            let url = $(form).attr('action');
+            let data = $(form).serialize()
+
+                ajaxPostCall(url, data, null, function (result) {
+
+                    if (result.success) {
+                        const inputIdOperacion = document.getElementById('idOperacion');
+                        const reporteForm = document.getElementById('reporteForm');
+                        reporteForm.querySelector('#idOperacion').value = inputIdOperacion.value;
+                        reporteForm.submit();
+                    }
+
+            });
+        }
+    });
+
+        function showDte() {
+            var comboBoxID = $("#farClientes").val();
+            var url = URL_TIPOS_ENVIOS + comboBoxID;
+
+            window.open(url, '_blank');
+
+
+
+        }
+
+</script>

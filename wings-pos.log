@@ -1,0 +1,35 @@
+2025-10-28 19:04:12.685  INFO 5864 --- [restartedMain] s.c.w.agelsa.AgelsaClientesPromotores    : Starting AgelsaClientesPromotores using Java 17.0.5 on Javy_X with PID 5864 (C:\code_repos\AgelsaClientesPromotores\target\classes started by javyx in C:\code_repos\AgelsaClientesPromotores)
+2025-10-28 19:04:12.697  INFO 5864 --- [restartedMain] s.c.w.agelsa.AgelsaClientesPromotores    : The following 1 profile is active: "dev"
+2025-10-28 19:04:13.007  INFO 5864 --- [restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2025-10-28 19:04:13.007  INFO 5864 --- [restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2025-10-28 19:04:13.813  INFO 5864 --- [restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-10-28 19:04:13.907  INFO 5864 --- [restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 83 ms. Found 5 JPA repository interfaces.
+2025-10-28 19:04:14.837  INFO 5864 --- [restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port(s): 8080 (http)
+2025-10-28 19:04:14.848  INFO 5864 --- [restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2025-10-28 19:04:14.849  INFO 5864 --- [restartedMain] org.apache.catalina.core.StandardEngine  : Starting Servlet engine: [Apache Tomcat/9.0.62]
+2025-10-28 19:04:15.072  INFO 5864 --- [restartedMain] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2025-10-28 19:04:15.072  INFO 5864 --- [restartedMain] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 2064 ms
+2025-10-28 19:04:15.197  INFO 5864 --- [restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2025-10-28 19:04:16.304  INFO 5864 --- [restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2025-10-28 19:04:16.351  INFO 5864 --- [restartedMain] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-10-28 19:04:16.420  INFO 5864 --- [restartedMain] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 5.6.8.Final
+2025-10-28 19:04:16.592  INFO 5864 --- [restartedMain] o.hibernate.annotations.common.Version   : HCANN000001: Hibernate Commons Annotations {5.1.2.Final}
+2025-10-28 19:04:16.710  INFO 5864 --- [restartedMain] org.hibernate.dialect.Dialect            : HHH000400: Using dialect: org.hibernate.dialect.MySQL55Dialect
+2025-10-28 19:04:17.278  INFO 5864 --- [restartedMain] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000490: Using JtaPlatform implementation: [org.hibernate.engine.transaction.jta.platform.internal.NoJtaPlatform]
+2025-10-28 19:04:17.285  INFO 5864 --- [restartedMain] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-10-28 19:04:18.349  INFO 5864 --- [restartedMain] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@518cda6b, org.springframework.security.web.context.SecurityContextPersistenceFilter@29de8a79, org.springframework.security.web.header.HeaderWriterFilter@3ce40bc8, org.springframework.security.web.csrf.CsrfFilter@17afd317, org.springframework.security.web.authentication.logout.LogoutFilter@4b44fc48, org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter@61624d40, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@4a0a02f9, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@cdd7d45, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@30d85da7, org.springframework.security.web.session.SessionManagementFilter@2a232e3, org.springframework.security.web.access.ExceptionTranslationFilter@7d699440, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@213923dd]
+2025-10-28 19:04:19.581  INFO 5864 --- [restartedMain] o.s.b.d.a.OptionalLiveReloadServer       : LiveReload server is running on port 35729
+2025-10-28 19:04:19.621  INFO 5864 --- [restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port(s): 8080 (http) with context path ''
+2025-10-28 19:04:19.629  INFO 5864 --- [restartedMain] s.c.w.agelsa.AgelsaClientesPromotores    : Started AgelsaClientesPromotores in 7.39 seconds (JVM running for 8.806)
+2025-10-28 19:04:33.831  INFO 5864 --- [http-nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-10-28 19:04:33.832  INFO 5864 --- [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2025-10-28 19:04:33.833  INFO 5864 --- [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2025-10-28 19:04:34.604  WARN 5864 --- [http-nio-8080-exec-1] n.n.u.t.l.fragments.FragmentProcessor    : You don't need to put the layout:fragment/data-layout-fragment attribute into the <head> section - the decoration process will automatically copy the <head> section of your content templates into your layout page.
+2025-10-28 19:04:42.531 TRACE 5864 --- [http-nio-8080-exec-4] o.h.type.descriptor.sql.BasicBinder      : binding parameter [1] as [VARCHAR] - [admin]
+2025-10-28 19:04:47.331 TRACE 5864 --- [http-nio-8080-exec-4] o.h.type.descriptor.sql.BasicBinder      : binding parameter [1] as [VARCHAR] - [admin]
+2025-10-28 19:04:47.446 TRACE 5864 --- [http-nio-8080-exec-4] o.h.type.descriptor.sql.BasicBinder      : binding parameter [1] as [VARCHAR] - [admin]
+2025-10-28 19:04:47.550 TRACE 5864 --- [http-nio-8080-exec-4] o.h.type.descriptor.sql.BasicBinder      : binding parameter [1] as [VARCHAR] - [admin]
+2025-10-28 19:04:47.653 TRACE 5864 --- [http-nio-8080-exec-4] o.h.type.descriptor.sql.BasicBinder      : binding parameter [1] as [VARCHAR] - [admin]
+2025-10-28 19:08:23.988  INFO 5864 --- [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-10-28 19:08:23.991  INFO 5864 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2025-10-28 19:08:24.001  INFO 5864 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

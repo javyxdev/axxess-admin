@@ -1,0 +1,207 @@
+
+<script type="text/javascript" th:inline="javascript" xmlns:th="https://www.thymeleaf.org">
+
+    const LEYENDAS_VC = /*[[${dataVentasVsCompras != null ? dataVentasVsCompras.get('leyendas'):null}]]*/null;
+    const VENTAS_VC = /*[[${dataVentasVsCompras != null ? dataVentasVsCompras.get('ventas'):null}]]*/null;
+    const COMPRAS_VC = /*[[${dataVentasVsCompras != null ? dataVentasVsCompras.get('compras'):null}]]*/null;
+
+    const LEYENDAS_VS = /*[[${dataVentasSemanales != null ? dataVentasSemanales.get('leyendas'):null}]]*/null;
+    const VENTAS_VS = /*[[${dataVentasSemanales != null ? dataVentasSemanales.get('ventas'):null}]]*/null;
+    jQuery(function($) {
+        var _animate = !AceApp.Util.isReducedMotion();
+
+
+
+        var mix = document.getElementById("mixchart").getContext('2d');
+        var mixChart = new Chart(mix, {
+            type: 'bar',
+            data: {
+                labels: LEYENDAS_VS,//["Jan", "Feb", "Mar", "Apr", "May", "June", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+                datasets: [
+                    {
+                        type: 'line',
+                        label: "Venta",
+                        data: VENTAS_VS,//[17, null, 12, 34, null, null, 29, null, null, null, null, 45],
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        backgroundColor: 'rgba(0, 0, 0, 0)',
+                        spanGaps: true,
+
+                        lineTension: 0,
+                        backgroundColor: 'transparent',
+                        borderColor: 'rgb(126, 219, 250)',
+                        borderWidth: 3,
+                        pointBackgroundColor: 'white',
+                        pointBorderColor: 'rgb(242, 203, 37)',
+                        pointRadius: 5,
+                        pointBorderWidth: 4,
+                    },
+                    {
+                        label: "Venta",
+                        data: VENTAS_VS, //[15.5, 14.5, 10.5 , 32.5, 32, 30, 27.5, 32, 35, 38, 41.5, 43.5],
+                        borderColor: 'rgba(0, 0, 0, 0)',
+                        borderWidth: 8,
+                        backgroundColor: '#dd6a57',
+                        hoverBackgroundColor: '#70bb70',
+
+                        barThickness: 11
+                    }
+                ]
+            },
+            options: {
+                legend: {
+                    display: false
+                },
+                animation: {
+                    duration: _animate ? 1000 : false
+                },
+                scales: {
+                    yAxes: [
+                        {
+                            id: "revenues",
+                            ticks: {
+                                beginAtZero: true,
+                            },
+                            /**scaleLabel: {
+                      display: true,
+                      labelString: 'Revenues (U$)'
+                    }*/
+                        },
+                        {
+                            id: "clients",
+                            position: 'right',
+                            ticks: {
+                                display: false
+                            },
+                            /**scaleLabel: {
+                      display: true,
+                      labelString: 'Clients'
+                    }*/
+                        },
+                    ]
+                },
+
+
+
+
+            }
+        });
+
+
+
+        //draw charts
+       // var _animate = !AceApp.Util.isReducedMotion();//make sure no animation is displayed according to user preferences
+
+
+
+
+
+        //////////////
+
+
+
+        var mix = document.getElementById("saleschart").getContext('2d');
+        var mixChart = new Chart(mix, {
+            type: 'bar',
+            data: {
+                labels: LEYENDAS_VC,//["Jan", "Feb", "Mar", "Apr", "May", "June", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+                datasets: [
+                    {
+                        label: "Ventas",
+                        data: VENTAS_VC,//[4500, 4200, 5000, 3900, 6500, 6800, 6600, 5900, 7000, 8900, 9800, 9100],
+                        borderColor: 'rgba(0, 0, 0, 0.3)',
+                        borderWidth: 1,
+                        backgroundColor: '#54c696',//'#6dbb6d',
+                        hoverBackgroundColor: '#3eb985',
+
+                        barPercentage: 0.75,
+                        categoryPercentage: 0.75
+                    },
+                    {
+                        label: "Compras",
+                        data: COMPRAS_VC,//[ 2000, 1900, 2200, 2100, 1500, 2050, 1220, 2850, 1650, 2500, 2350, 2400],
+                        borderColor: 'rgba(0, 0, 0, 0.25)',
+                        borderWidth: 1,
+                        backgroundColor: 'rgba(240, 181, 82, 0.67)',//'#ebecee',
+                        hoverBackgroundColor: 'rgba(240, 181, 82, 0.47)',
+
+                        barPercentage: 0.65,
+                        categoryPercentage: 0.65
+                    },
+
+                ]
+            },
+            options: {
+                legend: {
+                    display: true
+                },
+                animation: {
+                    duration: _animate ? 1000 : false
+                },
+                scales: {
+                    yAxes: [{
+                        ticks: {
+                            fontFamily: "Open Sans",
+                            fontColor: "#a0a4a9",
+                            fontStyle: "600",
+                            fontSize: "12",
+                            beginAtZero: false,
+                            maxTicksLimit: 8,
+                            padding: 16,
+                            callback: function(value, index, values) {
+                                var val = parseInt(value / 1000);
+                                return val > 0 ? val + 'k' : val;
+                            }
+                        },
+                        gridLines: {
+                            zeroLineColor: "transparent",
+                            drawTicks: false,
+                            display: false
+                        }
+                    }],
+                    xAxes: [{
+                        gridLines: {
+                            zeroLineColor: "transparent",
+                            display: true,
+                            borderDash: [2, 3],
+                            tickMarkLength: 3
+                        },
+                        ticks: {
+                            fontFamily: "Open Sans",
+                            fontColor: "#808489",
+                            fontSize: "13",
+                            fontStyle: "400",
+                            padding: 12
+                        }
+                    }]
+                },
+
+                tooltips: {
+                    enabled: true,
+                    callbacks: {
+                        label: function(tooltipItem, data) {
+                            var label = data.datasets[tooltipItem.datasetIndex].label || '';
+
+                            if (label) {
+                                label += ': ';
+                            }
+                            label += "$"+ parseFloat(tooltipItem.yLabel / 1000) + 'k';
+                            return label;
+                        }
+                    }
+                }
+
+            }
+        });
+
+
+
+
+
+
+
+////////
+
+
+
+    });
+</script>

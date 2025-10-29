@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html layout:decorate="~{layouts/main}" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="https://www.thymeleaf.org">
+<th:block layout:fragment="vendor-stylesheets">
+    <th:block th:insert="pages/fragments/select2/stylesheet"/>
+</th:block>
+<head>
+    <title th:text="${farProductos.idProducto != null ? 'Editar ' + farProductos.nombreProducto : 'Nuevo Producto' }"></title>
+</head>
+<body>
+<div layout:fragment="body">
+    <div class="page-header pb-2 flex-column flex-sm-row align-items-start align-items-sm-center">
+        <h1 class="page-title text-primary-d2">
+            <span th:text="${farProductos.idProducto != null ? 'Editar Producto' : 'Nuevo Producto' }"></span>
+            <small class="page-info text-secondary-d2" th:if="${farProductos.idProducto != null}">
+                <i class="fa fa-angle-double-right text-80"></i>
+                <span th:text="${farProductos.idProducto != null ? farProductos.nombreProducto : '' }"></span>
+            </small>
+        </h1>
+        <div class="page-tools mt-3 mt-sm-0 mb-sm-n1">
+            <a class="btn btn-sm btn-primary"
+               th:href="@{/productos}">
+                <i class="fa fa-arrow-left"></i>
+                Regresar a Productos
+            </a>
+        </div>
+    </div>
+    <th:block th:insert="layouts/fragments/service-response"/>
+    <form id="formProducto" th:action="@{/productos/save}" method="post" th:object="${farProductos}">
+        <input type="hidden" value="Si" name="gravado" />
+        <div th:if="${#fields.hasAnyErrors()}"
+             role="alert"
+             class="alert alert-warning d-flex align-items-center bgc-warning-l3 brc-warning-m2 border-2 ">
+            <ul>
+                <li th:each="err : ${#fields.allErrors()}" th:text="${err}"/>
+            </ul>
+            <button type="button" class="close align-self-start ml-3 text-danger-d2 text-150" data-dismiss="alert"
+                    aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group row">
+                <div class="col-sm-3 col-form-label text-sm-right pr-0">
+                    <label class="mb-0">Código</label>
+                </div>
+
+                <div class="col-sm-9">
+                    <input type="text" class="form-control" th:field="*{idProducto}" th:readonly="${farProductos.idProducto != null}"
+                           required/>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-sm-3 col-form-label text-sm-right pr-0">
+                    <label class="mb-0">Nombre</label>
+                </div>
+
+                <div class="col-sm-9">
+                    <input type="text" class="form-control" th:field="*{nombreProducto}"
+                           required/>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-sm-3 col-form-label text-sm-right pr-0">
+                    <label class="mb-0">Precio Con IVA</label>
+                </div>
+
+                <div class="col-sm-9">
+                    <input type="text" class="form-control" name="precioVenta1" th:value="${#numbers.formatDecimal(farProductos.precioVenta1, 1, 'COMMA', 2, 'POINT')}"
+                           th:classappend="${#fields.hasErrors('precioVenta1')?'error':''}"
+                           required/>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-sm-3 col-form-label text-sm-right pr-0">
+                    <label class="mb-0">Familia</label>
+                </div>
+
+                <div class="col-sm-9">
+                    <select class="select2 form-control col-sm-8 col-md-6"
+                            th:field="*{farProductosFamilias}"
+                            data-allow-clear="true"
+                            th:data-ajax--url="@{/familias/s2}" required>
+                        <option th:if="${farProductos.farProductosFamilias != null}"
+                                th:value="${farProductos.farProductosFamilias.idProductoFamilia}"
+                                th:text="${farProductos.farProductosFamilias.nombreProductoFamilia}"
+                                selected="selected"></option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-sm-3 col-form-label text-sm-right pr-0">
+                    <label class="mb-0">Marca</label>
+                </div>
+
+                <div class="col-sm-9">
+                    <select class="select2 form-control col-sm-8 col-md-6"
+                            th:field="*{farMarcas}"
+                            data-allow-clear="true"
+                            th:data-ajax--url="@{/marcas/s2}" required>
+                        <option th:if="${farProductos.farMarcas != null}"
+                                th:value="${farProductos.farMarcas.idMarca}"
+                                th:text="${farProductos.farMarcas.nombreMarca}"
+                                selected="selected"></option>
+                    </select>
+                </div>
+            </div>
+
+        </div>
+        <div class="modal-footer">
+            <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+    </form>
+
+</div>
+<th:block layout:fragment="vendor-scripts">
+    <th:block th:insert="pages/fragments/select2/scripts"/>
+    <th:block th:insert="pages/fragments/form/scripts"/>
+
+</th:block>
+<th:block layout:fragment="custom-scripts">
+
+    <script type="text/javascript">
+        const FORM_PRODUCTO = '#formProducto';
+        $(FORM_PRODUCTO).validate({
+            rules: {
+                precioVenta1: {
+                    number: true
+                }
+            },
+            submitHandler: function (form) {
+                showConfirmMessage('Confirmar Guardado', function () {
+                    form.submit();
+                });
+            }
+        });
+    </script>
+
+</th:block>
+</body>
+</html>

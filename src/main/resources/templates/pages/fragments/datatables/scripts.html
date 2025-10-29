@@ -1,0 +1,151 @@
+<script type="text/javascript" th:src="@{/vendor/datatables/media/js/jquery.dataTables.min.js}"></script>
+<script type="text/javascript"
+        th:src="@{/vendor/datatables.net-responsive/js/dataTables.responsive.min.js}"></script>
+<script type="text/javascript" th:src="@{/vendor/datatables.net-bs4/js/dataTables.bootstrap4.min.js}"></script>
+<script type="text/javascript"
+        th:src="@{/vendor/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js}"></script>
+<script type="text/javascript" th:src="@{/vendor/datatables.net-colreorder/js/dataTables.colReorder.min.js}"></script>
+<script type="text/javascript" th:src="@{/vendor/datatables.net-select/js/dataTables.select.min.js}"></script>
+<script type="text/javascript" th:src="@{/vendor/datatables.net-buttons/js/dataTables.buttons.min.js}"></script>
+<script type="text/javascript" th:src="@{/vendor/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js}"></script>
+<script type="text/javascript" th:src="@{/vendor/datatables.net-buttons/js/buttons.html5.min.js}"></script>
+<script type="text/javascript" th:src="@{/vendor/datatables.net-buttons/js/buttons.print.min.js}"></script>
+<script type="text/javascript" th:src="@{/vendor/datatables.net-buttons/js/buttons.colVis.min.js}"></script>
+<script type="text/javascript" th:inline="javascript">
+    let previousTh = null;
+    const toggleTH_highlight = function (th) {
+        th.classList.toggle('bgc-yellow-l1');
+        th.classList.toggle('bgc-h-default-l3');
+        th.classList.toggle('text-blue-d2');
+    }
+    const createDtFilters = function (table) {
+        $('[data-table="' + table + '"]').each(function (index) {
+            const dt = '#' + table;
+            let column = $(this).data('column');
+            let regex = $(this).data('regex');
+            if ($(this).is('select')) {
+                if ($(this).hasClass("select2-hidden-accessible")) {
+                    createFilterDtS2(table, this);
+                } else {
+                    //TODO:select native filter
+                }
+            } else {
+                if ($(this).hasClass("datepicker")) {
+                    createFilterDateTimePicker(table, this);
+                }else{
+                    $(this).on('search', function (e) {
+                        if ($(dt).DataTable().column(column).search() !== this.value) {
+                            performSearchDt(dt, column, this.value, regex);
+                        }
+                    });
+                }
+            }
+        });
+
+    }
+    const performSearchDt = function (table, column, value, regex = null) {
+        $(table).DataTable()
+            .column(column)
+            .search(value, regex)
+            .draw();
+
+    }
+
+    $.extend(true, $.fn.dataTable.defaults, {
+        dom:
+            "<'row'<'col-12 col-sm-6'l><'col-12 col-sm-6 text-center text-sm-right table-tools-col'>>" +
+            "<'row'<'col-12'tr>>" +
+            "<'row'<'col-12 col-md-5'i><'col-12 col-md-7'p>>",
+        renderer: 'bootstrap',
+        buttons: {
+            dom: {
+                button: {
+                    className: 'btn' //remove the default 'btn-secondary'
+                },
+                container: {
+                    className: 'dt-buttons btn-group bgc-white-tp2 text-right w-auto'
+                }
+            },
+
+            buttons: [
+                {
+                    "extend": "colvis",
+                    "text": "<i class='far fa-eye text-125 text-dark-m2'></i> <span class='d-none'>Mostrar/Ocultar Columnas</span>",
+                    "className": "btn-sm btn-outline-info btn-h-outline-primary btn-a-outline-primary",
+                    columns: ':not(:first)'
+                },
+
+                {
+                    "extend": "copy",
+                    "text": "<i class='far fa-copy text-125 text-purple'></i> <span class='d-none'>Copiar al Portapapeles</span>",
+                    "className": "btn-sm btn-outline-info btn-h-outline-primary btn-a-outline-primary"
+                },
+
+                {
+                    "extend": "csv",
+                    "text": "<i class='fa fa-database text-125 text-success-m2'></i> <span class='d-none'>Exportar a CSV</span>",
+                    "className": "btn-sm btn-outline-info btn-h-outline-primary btn-a-outline-primary"
+                },
+
+                {
+                    "extend": "print",
+                    "text": "<i class='fa fa-print text-125 text-orange-d1'></i> <span class='d-none'>Imprimir</span>",
+                    "className": "btn-sm btn-outline-info btn-h-outline-primary",
+                    autoPrint: true,
+                    columns: ':visible',
+                    exportOptions: {
+                        columns: ':visible'
+                    }
+                    //message: 'This print was produced using the Print button for DataTables'
+                }
+            ]
+
+        },
+        classes: {
+            sInfo: "text-center text-md-left ",
+            sLength: "dataTables_length text-sm-left w-auto",
+            sProcessing: "dataTables_processing card bgc-yellow-l1"
+        },
+        processing: true,
+        colReorder: true,
+        language: {url: /*[[@{'/json/datatables/'+#{dtLang}+'.json'}]]*/''},
+        pagingType: 'full',
+        responsive: true,
+        lengthMenu: [25, 50, 100, 200],
+        pageLength: 25,
+        scrollCollapse: true,
+        scrollY: "50vh",
+        createdRow: function (row, data, dataIndex) {
+            $(row).addClass('d-style bgc-h-default-l4');
+        },
+        drawCallback: function (settings) {
+            //enable tooltips
+            setTimeout(function () {
+                $('.dt-buttons button').each(function () {
+                    var div = $(this).find('span').first();
+                    if (div.length == 1) $(this).tooltip({container: 'body', title: div.parent().text()});
+                    else $(this).tooltip({container: 'body', title: $(this).text()});
+                });
+                $('[data-rel=tooltip]').tooltip({container: 'body'});
+            }, 0);
+
+
+        },
+        initComplete: function (settings, json) {
+            let dTableApi = settings.oInstance.api();
+            let dTableId = settings.sInstance;
+            //specify position of table buttons
+            $('#'+dTableId + '_wrapper .table-tools-col')//specified above in $.fn.dataTable.defaults
+                .append(dTableApi.buttons().container());
+            createDtFilters(dTableId);
+            $('.dataTables_scrollHead').on('click', 'th:not(.sorting_disabled)', function () {
+                if (previousTh != null) toggleTH_highlight(previousTh);//unhighlight previous TH
+                toggleTH_highlight(this);
+                previousTh = this;
+            });
+
+
+        }
+    });
+
+</script>

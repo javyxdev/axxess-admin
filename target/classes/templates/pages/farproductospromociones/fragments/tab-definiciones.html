@@ -1,0 +1,47 @@
+<div class="col-12 col-md-6">
+  <div class="form-group row">
+    <div class="col-12 col-form-label pr-0">
+      <label for="bloquearComisionVenta" class="mb-0">
+        <input type="checkbox" th:field="*{bloquearComisionVenta}"/>
+        Bloquear Comisi&oacute;n Ventas
+      </label>
+    </div>
+  </div>
+  <div class="form-group row">
+    <div class="col-12 col-form-label pr-0">
+      <label for="bloquearCambioManualPrecio" class="mb-0">
+        <input type="checkbox" th:field="*{bloquearCambioManualPrecio}"/>
+        Bloquear Cambio Precio
+      </label>
+    </div>
+  </div>
+  <div class="form-group row">
+    <div class="col-12 col-form-label pr-0">
+      <label for="bloquearDescuentosInfoCodigo" class="mb-0">
+        <input type="checkbox" th:field="*{bloquearDescuentosInfoCodigo}"/>
+        Bloquear Descuento Infoc&oacute;digo
+      </label>
+    </div>
+  </div>
+  <div class="form-group row">
+    <div class="col-12 col-form-label pr-0">
+      <label for="bloquearPuntosClienteFrecuente" class="mb-0">
+        <input type="checkbox" th:field="*{bloquearPuntosClienteFrecuente}"/>
+        Bloquear Puntos Cliente Frecuente
+      </label>
+    </div>
+  </div>
+</div>
+<div class="col-12 col-md-6">
+  <div class="form-group row">
+    <div class="col-sm-3 col-form-label text-sm-right pr-0">
+      <label for="importeMaximo" class="mb-0">Descuento M&aacute;ximo</label>
+    </div>
+
+    <div class="col-sm-9">
+      <input data-inputmask="'alias': 'currency'"
+             class="form-control col-sm-8 col-md-6 mask"
+             th:field="*{importeMaximo}" required/>
+    </div>
+  </div>
+</div>

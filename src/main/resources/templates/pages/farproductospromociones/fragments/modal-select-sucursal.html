@@ -1,0 +1,33 @@
+<div class="modal fade modal-lg" id="selectSucursalModal" tabindex="-1" role="dialog"
+     aria-labelledby="selectSucursalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog " role="document">
+        <div class="modal-content">
+            <form id="formSelectSucursal">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="selectSucursalLabel">Seleccionar</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group row">
+                        <div class="col-2 col-form-label text-sm-right pr-0">
+                            <label class="mb-0">Sucursal</label>
+                        </div>
+
+                        <div class="col-10 tag-input-style px-5" id="select-sucursal-parent">
+                            <select id="sucursalesS2" class="select2 form-control" required
+                                    th:data-ajax--url="@{/sucursales/s2-promocion}" multiple data-allow-clear="true">
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

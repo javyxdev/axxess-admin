@@ -1,0 +1,358 @@
+<script type="text/javascript" th:inline="javascript" xmlns:th="https://www.thymeleaf.org">
+
+    const paisLocal = 'EL SALVADOR';
+    const juridica = 'SI';
+
+    var personaJuridica =  $('#personaJuridica').find('option:selected').text();
+    var personaJuridica1 =  $('#personaJuridica').find('option:selected').text();
+    let pais1 = $('#farPaises').find('option:selected').text();
+    var contribuyente =$('#farTiposContribuyentes').find('option:selected').text();
+    var homologado = $('#esHomologado1').prop('checked');
+
+
+
+        $('#farDepartamento').on('select2:select', function (e) {
+        $('#farDepartamentoCiudades').val(null).trigger('change'); // Limpiar Municipios al seleccionar un Departamento
+    });
+
+
+        // Set up a Select2 control
+        $('#farDepartamentoCiudades').select2({
+        url: 'https://api.github.com/search/repositories',
+        dataType: 'json'
+        // Additional AJAX parameters go here; see the end of this chapter for the full code of this example
+
+    });
+
+
+
+
+        document.getElementById('nombreProveedor').addEventListener('input', function() {
+        this.value = this.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s]/g, '');;
+    });
+
+        document.getElementById('direccion').addEventListener('input', function() {
+        this.value = this.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s]/g, '');;
+    });
+
+    if (pais1 === paisLocal) {
+        $('#telefono1').inputmask({
+            mask: '99999999',
+            placeholder: '_',
+            showMaskOnHover: false,
+            showMaskOnFocus: false
+        });
+
+        $('#telefono2').inputmask({
+            mask: '99999999',
+            placeholder: '_',
+            showMaskOnHover: false,
+            showMaskOnFocus: false
+        });
+
+        $('#fax').inputmask({
+            mask: '99999999',
+            placeholder: '_',
+            showMaskOnHover: false,
+            showMaskOnFocus: false
+        });
+
+        $('#celular').inputmask({
+            mask: '99999999',
+            placeholder: '_',
+            showMaskOnHover: false,
+            showMaskOnFocus: false
+        });
+    }
+
+        $('#email').inputmask({
+        alias: 'email',
+        regex: "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$",
+        placeholder: '',
+        showMaskOnHover: false,
+        showMaskOnFocus: false
+    });
+
+        $('#dui').inputmask({
+        mask: '999999999',
+        placeholder: '_',
+        showMaskOnHover: false,
+        showMaskOnFocus: false
+    });
+
+        $('#nit').inputmask({
+        mask: '99999999999999',
+        placeholder: '_',
+        showMaskOnHover: false,
+        showMaskOnFocus: false
+    });
+
+    /*<![CDATA[*/
+
+
+
+
+
+        if (pais1 === paisLocal) {
+            document.getElementById('farDepartamento').disabled = false;
+
+            document.getElementById('farTiposContribuyentes').disabled = false;
+            document.getElementById('dui').disabled = false;
+            document.getElementById('nit').disabled = false;
+            document.getElementById('farGirosEconomicos').disabled = false;
+
+
+
+            $('#telefono1').inputmask({
+                mask: '99999999',
+                placeholder: '_',
+                showMaskOnHover: false,
+                showMaskOnFocus: false
+            });
+
+            $('#telefono2').inputmask({
+                mask: '99999999',
+                placeholder: '_',
+                showMaskOnHover: false,
+                showMaskOnFocus: false
+            });
+
+            $('#fax').inputmask({
+                mask: '99999999',
+                placeholder: '_',
+                showMaskOnHover: false,
+                showMaskOnFocus: false
+            });
+
+            $('#celular').inputmask({
+                mask: '99999999',
+                placeholder: '_',
+                showMaskOnHover: false,
+                showMaskOnFocus: false
+            });
+
+        } else {
+
+            document.getElementById('dui').disabled = true;
+            document.getElementById('farDepartamento').disabled = true;
+
+            document.getElementById('farTiposContribuyentes').disabled = true;
+            document.getElementById('dui').disabled = true;
+            document.getElementById('nit').disabled = true;
+            document.getElementById('farGirosEconomicos').disabled = true;
+
+
+            $('#telefono1').inputmask({
+                mask: '',
+                placeholder: '_',
+                showMaskOnHover: false,
+                showMaskOnFocus: false
+            });
+
+            $('#telefono2').inputmask({
+                mask: '',
+                placeholder: '_',
+                showMaskOnHover: false,
+                showMaskOnFocus: false
+            });
+
+            $('#fax').inputmask({
+                mask: '',
+                placeholder: '_',
+                showMaskOnHover: false,
+                showMaskOnFocus: false
+            });
+
+            $('#celular').inputmask({
+                mask: '',
+                placeholder: '_',
+                showMaskOnHover: false,
+                showMaskOnFocus: false
+            });
+
+
+
+
+        if (personaJuridica === juridica) {
+            document.getElementById('dui').disabled = true;
+            $('#esHomologado1').prop('disabled', true);
+
+        } else {
+            document.getElementById('dui').disabled = false;
+            $('#esHomologado1').prop('disabled', false);
+        }
+
+        if (contribuyente === null) {
+            document.getElementById('creditoFiscal').disabled = true;
+            $('#farGirosEconomicos').prop('disabled', true);
+
+        } else {
+            document.getElementById('creditoFiscal').disabled = false;
+            $('#farGirosEconomicos').prop('disabled', false);
+        }
+
+        if (homologado !== false) {
+            document.getElementById('nit').disabled = true;
+        } else {
+            document.getElementById('nit').disabled = false;
+        }
+
+
+
+        $("#personaJuridica").on("change", function () {
+            var personaJuridica1 = $('#personaJuridica').find('option:selected').text();
+            if (personaJuridica1 === juridica) {
+                document.getElementById('dui').disabled = true;
+                $('#esHomologado1').prop('disabled', true);
+
+            } else {
+                document.getElementById('dui').disabled = false;
+                $('#esHomologado1').prop('disabled', false);
+            }
+
+        });
+
+        $("#farTiposContribuyentes").on("change", function () {
+            var contribuyente1 = $(this).find('option:selected').text();
+            if (contribuyente1 !== null) {
+                document.getElementById('creditoFiscal').disabled = false;
+                $('#farGirosEconomicos').prop('disabled', false);
+
+            } else {
+                document.getElementById('creditoFiscal').disabled = true;
+                $('#farGirosEconomicos').prop('disabled', true);
+            }
+
+        });
+
+        $("#esHomologado1").on("change", function () {
+            var homologado1 = $('#esHomologado1').prop('checked');
+            if (homologado1 !== false) {
+                document.getElementById('nit').disabled = true;
+            } else {
+                document.getElementById('nit').disabled = false;
+            }
+
+        });
+
+
+        /*]]>*/
+
+    }
+
+    if (personaJuridica1 === juridica) {
+        document.getElementById('dui').disabled = true;
+        $('#esHomologado1').prop('disabled', true);
+
+    } else {
+        document.getElementById('dui').disabled = false;
+        $('#esHomologado1').prop('disabled', false);
+    }
+
+
+
+    $("#personaJuridica").on("change", function () {
+        var personaJuridica1 = $('#personaJuridica').find('option:selected').text();
+        if (personaJuridica1 === juridica) {
+            document.getElementById('dui').disabled = true;
+            $('#esHomologado1').prop('disabled', true);
+
+        } else {
+            document.getElementById('dui').disabled = false;
+            $('#esHomologado1').prop('disabled', false);
+        }
+
+    });
+
+    $("#farTiposContribuyentes").on("change", function () {
+        var contribuyente1 = $(this).find('option:selected').text();
+        if (contribuyente1 !== null) {
+            document.getElementById('creditoFiscal').disabled = false;
+            $('#').prop('disabled', false);
+
+        } else {
+            document.getElementById('creditoFiscal').disabled = true;
+            $('#farGirosEconomicos').prop('disabled', true);
+        }
+
+    });
+
+    $("#esHomologado1").on("change", function () {
+        var homologado1 = $('#esHomologado1').prop('checked');
+        if (homologado1 !== false) {
+            document.getElementById('nit').disabled = true;
+        } else {
+            document.getElementById('nit').disabled = false;
+        }
+
+    });
+
+
+    $('#farDepartamento').select2();
+    $('#select2-farDepartamentoCiudades-container').on('select2:select', function (e){
+
+        console.log('Prueba');
+
+    });
+
+
+    $("#farPaises").on("change", function () {
+
+        let pais = $(this).find('option:selected').text();
+        if (pais === paisLocal) {
+            document.getElementById('farDepartamento').disabled = false;
+            document.getElementById('farGirosEconomicos').disabled = false;
+            document.getElementById('farTiposContribuyentes').disabled = false;
+            document.getElementById('dui').disabled = false;
+            document.getElementById('nit').disabled = false;
+            $('#esHomologado1').prop('disabled', false);
+
+            if (personaJuridica === juridica) {
+                document.getElementById('dui').disabled = true;
+                $('#esHomologado1').prop('disabled', true);
+
+            } else {
+                document.getElementById('dui').disabled = false;
+                $('#esHomologado1').prop('disabled', false);
+            }
+
+        } else {
+
+            document.getElementById('farDepartamento').disabled = true;
+
+            document.getElementById('farTiposContribuyentes').disabled = true;
+            document.getElementById('dui').disabled = true;
+            document.getElementById('nit').disabled = true;
+            // document.getElementById('farGirosEconomicos').disabled = true;
+            $('#esHomologado1').prop('disabled', true);
+            $('#farGirosEconomicos').prop('disabled', true);
+
+            var farDepartamentoSelect = document.getElementById('farDepartamento');
+
+            var  farGirosEconomicosSelect = document.getElementById('farGirosEconomicos');
+            var farTiposContribuyentesSelect = document.getElementById('farTiposContribuyentes');
+
+            farDepartamentoSelect.innerHTML = '';
+            farTiposContribuyentesSelect.innerHTML = ''
+            farGirosEconomicosSelect.innerHTML= '';
+
+            document.getElementById('farTiposContribuyentes').value = '';
+            document.getElementById('dui').value = '';
+            document.getElementById('nit').value = '';
+            document.getElementById('farGirosEconomicos').value = '';
+            document.getElementById('tipoDocExtranjero').value = '';
+
+            if (personaJuridica === juridica) {
+                document.getElementById('dui').disabled = true;
+                $('#esHomologado1').prop('disabled', true);
+
+            } else {
+                document.getElementById('dui').disabled = false;
+                $('#esHomologado1').prop('disabled', false);
+            }
+
+        }
+
+    });
+
+</script>

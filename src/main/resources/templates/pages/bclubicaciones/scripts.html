@@ -1,0 +1,62 @@
+<script type="text/javascript" th:inline="javascript" xmlns:th="https://www.thymeleaf.org">
+
+    const TABLE_ID = '#bclUbicacionesDt';
+    const URL_EDIT = /*[[@{/ubicaciones/}]]*/ null;
+    const FORM_DELETE_ID = '#formDeleteUbicacion';
+    const CAN_EDIT = true;
+    const CAN_DELETE = true;
+
+    function renderActions(data, type, row, meta) {
+        let html = '';
+        html += CAN_EDIT ? ' <a data-rel="tooltip" data-placement="left" onclick="edit(' + meta.row + ')" title="Editar" href="javascript:void(0)" class="m-2"><i class="fa fa-edit text-primary text-120"></i></a>':'';
+        html += CAN_DELETE? ' <a data-rel="tooltip" data-placement="left"  onclick="delReg(' + meta.row + ')" title="Eliminar" href="#" class="m-2"><i class="fa fa-trash-alt text-danger text-120"></i></a>':'';
+        return html;
+    }
+
+    function edit(row) {
+        let data = $(TABLE_ID).DataTable().row(row).data();
+        let id = data.idUbicacion;
+        window.location.href = URL_EDIT + id;
+    }
+
+    function delReg(row) {
+        let rowData = $(TABLE_ID).DataTable().row(row).data();
+        populateForm($(FORM_DELETE_ID)[0], rowData);
+        let url = /*[[@{/ubicaciones/delete}]]*/'';
+        let data = $(FORM_DELETE_ID).serialize();
+        showConfirmMessage('Desea eliminar la ubicación: ' + rowData.nombreUbicacion, function () {
+            ajaxPostCall(url, data, null, function (result) {
+                $(TABLE_ID).DataTable().ajax.reload(null, false);
+            });
+        });
+    }
+
+    jQuery(function ($) {
+
+        $(TABLE_ID).DataTable({
+            ajax: /*[[@{/ubicaciones/dt}]]*/'',
+            serverSide: true,
+            columns: [
+
+                {
+                    data: 'idUbicacion'
+                }
+                , {
+                    data: 'nombreUbicacion'
+                }
+                , {
+                    data: 'idUbicacion',
+                    searchable: false,
+                    orderable: false,
+                    render: renderActions
+                }
+            ],
+            order: [
+                [
+                    0, 'desc'
+                ]
+            ]
+        });
+
+    });
+</script>

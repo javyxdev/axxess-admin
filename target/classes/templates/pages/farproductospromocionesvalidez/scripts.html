@@ -1,0 +1,114 @@
+<script type="text/javascript" th:inline="javascript" xmlns:th="https://www.thymeleaf.org">
+
+    const TABLE_ID = '#farProductosPromoValidezDt';
+    const $_form = $("#productoPromoValidezForm");
+    const $_modal = $('#farPromoValidezModal');
+    let $_table;
+
+    function renderActions(data, type, row, meta) {
+
+        let html = '';
+        html += ' <a data-rel="tooltip" data-placement="left"  onclick="editReg(' + meta.row + ')" title="Editar" href="#" class="m-2"><i class="fa fa-edit text-blue-m1 text-120"></i></a>';
+        html += ' <a data-rel="tooltip" data-placement="left"  onclick="delReg(' + meta.row + ')" title="Eliminar" href="#" class="m-2"><i class="fa fa-trash text-blue-m1 text-120"></i></a>';
+        return html;
+    }
+
+    function addReg() {
+        $_modal.find('.modal-title').html("Agregar Validez");
+        resetFormData($_form);
+        $_modal.modal('show');
+    }
+
+    function editReg(row) {
+        let data = $_table.row(row).data();
+        populateForm($_form[0], data);
+        $_modal.find('.modal-title').html("Editar Validez");
+        $_modal.modal('show');
+    }
+
+    function delReg(row) {
+        let rowData = $_table.row(row).data();
+        populateForm($_form[0], rowData);
+        let url = /*[[@{/promociones-validez/delete}]]*/'';
+        let data = $_form.serialize();
+        showConfirmMessage('Desea Eliminar la Validez con ID: ' + rowData.idProductoPromocionValidez, function () {
+            ajaxPostCall(url, data, null, function (result) {
+                $_table.ajax.reload(null, false);
+            });
+        });
+    }
+
+
+    jQuery(function ($) {
+
+        $_table = $(TABLE_ID).DataTable({
+            ajax: /*[[@{/promociones-validez/dt}]]*/'',
+            serverSide: true,
+            columns: [
+
+                {
+                    data: 'idProductoPromocionValidez'
+                }
+                , {
+                    data: 'fechaInicio'
+                }
+                , {
+                    data: 'horaInicio'
+                }
+                , {
+                    data: 'fechaFin'
+                }, {
+                    data: 'horaFin'
+                }
+                , {
+                    data: 'idProductoPromocionValidez',
+                    searchable: false,
+                    orderable: false,
+                    render: renderActions
+                }
+            ],
+            order: [
+                [
+                    0, 'desc'
+                ]
+            ]
+        });
+
+        $_form.validate({
+            rules: {
+                horaFin: {dateTimeGreaterThat: true}
+            },
+            submitHandler: function (form) {
+                let url = $(form).attr('action');
+                let data = $(form).serialize()
+                showConfirmMessage('Desea Guardar', function () {
+                    ajaxPostCall(url, data, null, function (result) {
+                        $_modal.modal('hide');
+                        $_table.ajax.reload(null, false);
+                    });
+                });
+            }
+        });
+
+        jQuery.validator.addMethod("dateTimeGreaterThat", function (value, element) {
+            let horaInicio = $('#horaInicio').data("DateTimePicker").date();
+            let fechaFin = $('#fechaFin').data("DateTimePicker").date();
+            if (horaInicio && fechaFin && value) {
+                let horaFin = $(element).data("DateTimePicker").date();
+                return horaFin.isAfter(horaInicio);
+            } else {
+                return true;
+            }
+        }, "Fecha y Hora de Fin deben ser Mayor a Fecha y Hora de Inicio");
+
+        $("#fechaInicio").on("dp.change", function (e) {
+            $('#fechaFin').data("DateTimePicker").minDate(e.date);
+            $('#horaInicio').data("DateTimePicker").date(e.date);
+        });
+
+        $("#fechaFin").on("dp.change", function (e) {
+            $('#horaFin').data("DateTimePicker").date(e.date);
+        });
+
+    });
+</script>

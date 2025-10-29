@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title layout:title-pattern="$LAYOUT_TITLE - $CONTENT_TITLE" th:text="#{app.name}"></title>
+    <th:block th:insert="layouts/fragments/head"/>
+</head>
+
+<body>
+<div class="body-container">
+
+    <div class="main-container container">
+
+        <div role="main" class="main-content minh-100 justify-content-center">
+            <div layout:fragment="body" class="p-2 p-md-4">
+            </div>
+        </div><!-- /main -->
+
+    </div><!-- /.main-container -->
+
+    <th:block th:insert="layouts/fragments/tail"/>
+</div><!-- /.body-container -->
+</body>
+</html>

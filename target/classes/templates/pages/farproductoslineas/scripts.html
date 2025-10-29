@@ -1,0 +1,67 @@
+<script type="text/javascript" th:inline="javascript" xmlns:th="https://www.thymeleaf.org">
+
+    const TABLE_ID = '#farProductosLineasDt';
+    const $_form = $("#lineasForm");
+    const $_modal = $('#editModal');
+    let $_table;
+
+    function renderActions(data, type, row, meta) {
+        let html = '';
+        html += ' <a data-rel="tooltip" data-placement="left"  onclick="editReg(' + meta.row + ')" title="Editar" href="#" class="m-2"><i class="fa fa-edit text-blue-m1 text-120"></i></a>';
+        return html;
+    }
+
+    function editReg(row) {
+        let data = $_table.row(row).data();
+        populateForm($_form[0], data);
+        $_modal.modal('show');
+    }
+
+
+    jQuery(function ($) {
+        $_table = $(TABLE_ID).DataTable({
+            ajax: /*[[@{/lineas/dt}]]*/'',
+            serverSide: true,
+            columns: [
+
+                {
+                    data: 'idLinea'
+                }
+                , {
+                    data: 'nombreLinea'
+                }
+                , {
+                    data: 'factorFrecuenciaCompra'
+                }
+                , {
+                    data: 'factorLeadTime'
+                }
+                , {
+                    data: 'idLinea',
+                    searchable: false,
+                    orderable: false,
+                    render: renderActions
+                }
+            ],
+            order: [
+                [
+                    0, 'desc'
+                ]
+            ]
+        });
+
+        $_form.validate({
+            submitHandler: function (form) {
+                let url = $(form).attr('action');
+                let data = $(form).serialize()
+                showConfirmMessage('Desea Guardar', function () {
+                    ajaxPostCall(url, data, null, function (result) {
+                        $_modal.modal('hide');
+                        $_table.ajax.reload(null, false);
+                    });
+                });
+            }
+        });
+
+    });
+</script>

@@ -1,0 +1,45 @@
+<div class="form-group row">
+  <div class="col-sm-3 col-form-label text-sm-right pr-0">
+    <label for="prioridad" class="mb-0">Prioridad</label>
+  </div>
+
+  <div class="col-sm-9">
+    <input type="text" class="form-control col-sm-8 col-md-6"
+           th:field="*{prioridad}" readonly/>
+  </div>
+</div>
+
+<div class="form-group row">
+  <div class="col-sm-3 col-form-label text-sm-right pr-0">
+    <label for="fechaCreacion" class="mb-0">Fecha Ingreso</label>
+  </div>
+
+  <div class="col-sm-9">
+    <input type="text" th:field="*{fechaCreacion}"
+           class="form-control col-sm-8 col-md-6" readonly/>
+    <!--<input th:field="*{fechaCreacion}"
+           class="form-control datepicker col-sm-8 col-md-6"
+           data-date-show-close="true"
+           data-date-show-clear="true" data-date-show-today-button="true"
+           th:data-date-default-date="${farProductosPromociones.fechaCreacion}"
+           data-date-use-current="false"/>-->
+  </div>
+</div>
+
+<div class="form-group row">
+  <div class="col-sm-3 col-form-label text-sm-right pr-0">
+    <label for="farProductosPromocionesValidez" class="mb-0">Per&iacute;odo Validaci&oacute;n</label>
+  </div>
+
+  <div class="col-sm-9">
+    <select class="select2 form-control col-sm-8 col-md-6"
+            th:field="*{farProductosPromocionesValidez}"
+            data-allow-clear="true"
+            th:data-ajax--url="@{/promociones-validez/s2}" required>
+      <option th:if="${farProductosPromociones.farProductosPromocionesValidez != null}"
+              th:value="${farProductosPromociones.farProductosPromocionesValidez.idProductoPromocionValidez}"
+              th:text="${farProductosPromociones.farProductosPromocionesValidez.s2Description}"
+              selected="selected"></option>
+    </select>
+  </div>
+</div>

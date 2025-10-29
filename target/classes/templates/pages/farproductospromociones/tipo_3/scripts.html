@@ -1,0 +1,249 @@
+<script type="text/javascript" th:inline="javascript" xmlns:th="https://www.thymeleaf.org">
+
+    const TABLE_ID = '#farProductosPromocionesDetalles';
+    let deleted = [];
+
+    function renderInputNumber(data, type, row, meta) {
+        let html = '';
+        let dataSrc = $('#' + meta.settings.sTableId).DataTable().column(meta.col).dataSrc();
+        let name = meta.settings.sTableId + '[' + meta.row + '].' + dataSrc;
+        html += '<input onblur="onChangeNumber(this)" data-table="' + meta.settings.sTableId + '" data-src="' + dataSrc + '" data-row="' + meta.row + '" class="mask" data-inputmask="\'alias\': \'currency\'" data-srcname="' + name + '" value="' + data + '" />';
+        html += '<input  type="hidden" name="' + name + '"  value="' + data + '" />';
+        return html;
+
+    }
+
+    function renderInputText(data, type, row, meta) {
+        let html = '';
+        let dataSrc = $('#' + meta.settings.sTableId).DataTable().column(meta.col).dataSrc();
+        let name = meta.settings.sTableId + '[' + meta.row + '].' + dataSrc;
+        html += '<input  type="text" onblur="onChangeText(this)" data-table="' + meta.settings.sTableId + '" data-src="' + dataSrc + '" data-row="' + meta.row + '" data-srcname="' + name + '" name="' + name + '"  value="' + data + '" maxlength="2" required/>';
+        return html;
+
+    }
+
+    function renderInputCheckbox(data, type, row, meta) {
+        let html = '';
+        let dataSrc = $('#' + meta.settings.sTableId).DataTable().column(meta.col).dataSrc();
+        let name = meta.settings.sTableId + '[' + meta.row + '].' + dataSrc;
+        let checked = data === 'true' ? 'checked' : '';
+        html += '<input  type="hidden" value="' + data + '" name="' + name + '" />';
+        html += '<input  type="checkbox" onchange="onChangeCheckbox(this)" data-table="' + meta.settings.sTableId + ' " data-src="' + dataSrc + '" data-row="' + meta.row + '" data-srcname="' + name + '"' + checked + '  />';
+        return html;
+
+    }
+
+    function onChangeCheckbox(input) {
+        let dataSrc = $(input).data('src');
+        let row = $(input).data('row')
+        let name = $(input).data('srcname');
+        let table = $(input).data('table');
+        let value = input.checked ? 'true' : 'false';
+        let rowData = $('#' + table).DataTable().row(row).data();
+        rowData[dataSrc] = value;
+        $("[name='" + name + "']").val(value);
+        $('#' + table).DataTable().row(row).data(rowData).draw();
+    }
+
+    function onChangeNumber(input) {
+        let dataSrc = $(input).data('src');
+        let row = $(input).data('row')
+        let name = $(input).data('srcname');
+        let table = $(input).data('table');
+        let value = parseFloat($(input).inputmask('unmaskedvalue'));
+        let rowData = $('#' + table).DataTable().row(row).data();
+        rowData[dataSrc] = value;
+        $("[name='" + name + "']").val(value);
+        $('#' + table).DataTable().row(row).data(rowData).draw();
+    }
+
+    function onChangeText(input) {
+        let dataSrc = $(input).data('src');
+        let row = $(input).data('row')
+        let table = $(input).data('table');
+        let value = $(input).val();
+        let rowData = $('#' + table).DataTable().row(row).data();
+        rowData[dataSrc] = value;
+        $('#' + table).DataTable().row(row).data(rowData).draw();
+    }
+
+    function renderDt(data) {
+        $(TABLE_ID).DataTable({
+            data: data,
+            dom:
+                "<'row'<'col-12 col-sm-6'lf><'col-12 col-sm-6 text-center text-sm-right table-tools-col'>>" +
+                "<'row'<'col-12'tr>>" +
+                "<'row'<'col-12 col-md-5'i><'col-12 col-md-7'p>>",
+            paging: false,
+            columns: [
+                {
+                    data: 'tipo',
+                },
+                {
+                    data: 'codigo'
+                }
+                , {
+                    data: 'descripcion'
+                }
+                , {
+                    data: 'precioConIVA',
+                    className: 'text-right',
+                    render: $.fn.dataTable.render.number(',', '.', 2)
+                }
+                , {
+                    data: 'cantidad',
+                    render: renderInputNumber
+
+                }, {
+                    data: 'lineaGrupo',
+                    render: renderInputText
+                }, {
+                    data: 'disparadorText',
+                    className: 'text-center',
+                    render: renderInputCheckbox
+                }
+                , {
+                    data: 'idProductoPromocionDetalle',
+                    render: renderActions
+                }
+                , {
+                    data: 'idProducto',
+                    visible: false,
+                }, {
+                    data: 'idProductoFamilia',
+                    visible: false,
+                }, {
+                    data: 'idLinea',
+                    visible: false,
+                }, {
+                    data: 'idProductoPromocionDetalle',
+                    visible: false
+                }
+            ],
+            order: [
+                [
+                    10, 'asc'
+                ]
+            ]
+        }).on('draw.dt', function () {
+            maskInputs();
+        }).on('responsive-display', function () {
+            maskInputs();
+        }).on('init.dt', function () {
+            addButton();
+        });
+    }
+
+    const TABLE_LGRUPO_ID = '#farProductosPromocionesLineaGrupos';
+
+    function renderDtLGrupo(data) {
+        $(TABLE_LGRUPO_ID).DataTable({
+            data: data,
+            paging: false,
+            columns: [
+                {
+                    data: 'texto',
+                    render: renderInputText
+                },
+                {
+                    data: 'valor',
+                    render: renderInputNumber
+                }
+                , {
+                    data: 'idLineaGrupo',
+                    render: renderActionsLGrupo
+                }
+            ],
+            order: [
+                [
+                    2, 'asc'
+                ]
+            ]
+        }).on('init.dt', function () {
+            addButtonLGrupo();
+        }).on('draw.dt', function () {
+            maskInputs();
+        });
+    }
+
+    function addButtonLGrupo() {
+        $(TABLE_LGRUPO_ID + '_wrapper .table-tools-col')
+            .append('<button class="btn btn-sm btn-primary ml-1" onclick="addLGrupo()" type="button">\n' +
+                '                                        <i class="fa fa-plus"></i> Agregar\n' +
+                '                                    </button>\n');
+    }
+
+    function addLGrupo() {
+        $(TABLE_LGRUPO_ID).DataTable().rows.add([{
+            "texto": "",
+            "valor": "",
+            "idLineaGrupo": ""
+        }]);
+        $(TABLE_LGRUPO_ID).DataTable().rows().invalidate().draw();
+    }
+
+    function renderActionsLGrupo(data, type, row, meta) {
+        let html = '';
+        if (row.idLineaGrupo) {
+            html += '<input type="hidden" name="farProductosPromocionesLineaGrupos[' + meta.row + '].idLineaGrupo" value="' + row.idLineaGrupo + '" />';
+        }
+        html += ' <a data-rel="tooltip" data-placement="left"  onclick="deleteDetailLGrupo(' + meta.row + ')" title="Eliminar" href="javascript:void(0)" class="m-2"><i class="fa fa-window-close text-blue-m1 text-120"></i></a>';
+        return html;
+    }
+
+    function deleteDetailLGrupo(row) {
+
+        let rowData = $(TABLE_LGRUPO_ID).DataTable().row(row).data();
+        if (rowData.idLineaGrupo) {
+            deleteDetailLGrupoAjax(row, rowData);
+        } else {
+            $(TABLE_LGRUPO_ID).DataTable().row(row).remove();
+            $(TABLE_LGRUPO_ID).DataTable().rows().invalidate().draw();
+        }
+
+    }
+
+    function deleteDetailLGrupoAjax(row, rowData) {
+        populateForm($("#lineaGrupoForm")[0], rowData);
+        let url = /*[[@{/promocion-linea-grupo/delete}]]*/'';
+        let data = $("#lineaGrupoForm").serialize();
+        showConfirmMessage('Desea Eliminar la Línea Grupo con Texto: ' + rowData.texto, function () {
+            ajaxPostCall(url, data, null, function (result) {
+                $(TABLE_LGRUPO_ID).DataTable().row(row).remove();
+                $(TABLE_LGRUPO_ID).DataTable().rows().invalidate().draw();
+            });
+        });
+    }
+
+    jQuery(function ($) {
+
+        executeDecoration();
+        $.ajax({
+            type: "GET",
+            url: /*[[@{/promocion-detalle/dtJson}]]*/'',
+            data: {'idProductoPromocion': /*[[${farProductosPromociones.idProductoPromocion != null? farProductosPromociones.idProductoPromocion : 0}]]*/0},
+            dataType: 'json',
+            success: function (obj, textstatus) {
+                renderDt(obj);
+            },
+            error: function (obj, textstatus) {
+                alert(obj.msg);
+            }
+        });
+
+        $.ajax({
+            type: "GET",
+            url: /*[[@{/promocion-linea-grupo/dtJson}]]*/'',
+            data: {'idProductoPromocion': /*[[${farProductosPromociones.idProductoPromocion != null? farProductosPromociones.idProductoPromocion : 0}]]*/0},
+            dataType: 'json',
+            success: function (obj, textstatus) {
+                renderDtLGrupo(obj);
+            },
+            error: function (obj, textstatus) {
+                alert(obj.msg);
+            }
+        });
+
+
+    });
+</script>

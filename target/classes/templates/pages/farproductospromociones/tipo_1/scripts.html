@@ -1,0 +1,200 @@
+<script type="text/javascript" th:inline="javascript" xmlns:th="https://www.thymeleaf.org">
+
+    const TABLE_ID = '#farProductosPromocionesDetalleDt';
+    let deleted = [];
+
+    function renderInputCurrency(data, type, row, meta) {
+
+        let html = '';
+        if (row.tipo === 'PRODUCTO') {
+            let dataSrc = $(TABLE_ID).DataTable().column(meta.col).dataSrc();
+            let name = 'farProductosPromocionesDetalles' + '[' + meta.row + '].' + dataSrc;
+            html += '<input onblur="onChangeDiscount(this)" data-src="' + dataSrc + '" data-row="' + meta.row + '" class="mask" data-inputmask="\'alias\': \'currency\'" name="' + name + '" value="' + data + '" />';
+        } else {
+            html = data
+        }
+        return html;
+
+    }
+
+    function renderInputPercent(data, type, row, meta) {
+
+        let html = '';
+        let dataSrc = $(TABLE_ID).DataTable().column(meta.col).dataSrc();
+        let name = 'farProductosPromocionesDetalles' + '[' + meta.row + '].' + dataSrc;
+        html += '<input onblur="onChangeDiscount(this)" data-src="' + dataSrc + '" data-row="' + meta.row + '" class="mask" data-inputmask="\'alias\': \'currency\', \'mix\': 0.01, \'max\': 100" name="' + name + '" value="' + data + '" />';
+        return html;
+
+    }
+
+    let init = 0;
+
+    function renderDt(data) {
+        $(TABLE_ID).DataTable({
+            data: data,
+            dom:
+                "<'row'<'col-12 col-sm-6'lf><'col-12 col-sm-6 text-center text-sm-right table-tools-col'>>" +
+                "<'row'<'col-12'tr>>" +
+                "<'row'<'col-12 col-md-5'i><'col-12 col-md-7'p>>",
+            paging: false,
+            columns: [
+                {
+                    data: 'tipo',
+                },
+                {
+                    data: 'codigo'
+                }
+                , {
+                    data: 'descripcion'
+                }
+                , {
+                    data: 'precioConIVA',
+                    className: 'text-right',
+                    render: $.fn.dataTable.render.number(',', '.', 2)
+                }
+                , {
+                    data: 'porcentajeDescuento',
+                    className: 'text-right',
+                    render: renderInputPercent
+
+                }, {
+                    data: 'precioOfertaConIVA',
+                    className: 'text-right',
+                    render: renderInputCurrency
+                }, {
+                    data: 'importeDescConIVA',
+                    className: 'text-right',
+                    render: renderInputCurrency
+                }
+                , {
+                    data: 'idProductoPromocionDetalle',
+                    render: renderActions
+                }
+                , {
+                    data: 'idProducto',
+                    visible: false,
+                }, {
+                    data: 'idProductoFamilia',
+                    visible: false,
+                }, {
+                    data: 'idLinea',
+                    visible: false,
+                }, {
+                    data: 'idProductoPromocionDetalle',
+                    visible: false
+                }
+            ],
+            order: [
+                [
+                    10, 'asc'
+                ]
+            ]
+        }).on('draw.dt', function () {
+            maskInputs();
+        }).on('responsive-display', function () {
+            maskInputs();
+        }).on('init.dt', function () {
+            addButton();
+        });
+    }
+
+
+    function applyDiscountAll() {
+        let valorDescuento = $('#valorDescuento').val();
+        let valorImpDesc = $('#valorImpDesc').val();
+        if (valorDescuento === '' && valorImpDesc === '') {
+            return;
+        }
+        if (valorDescuento && valorImpDesc) {
+            swalWithBootstrapButtons.fire('Solo se puede aplicar un valor a la vez');
+            return;
+        }
+        let value = valorDescuento ? valorDescuento : valorImpDesc;
+        let dataSrc = valorDescuento ? 'porcentajeDescuento' : 'importeDescConIVA';
+        $(TABLE_ID).DataTable().rows().data().each(function (rowData, index) {
+            let data = calculateDiscount(dataSrc, rowData, value);
+            $(TABLE_ID).DataTable().row(index).data(data);
+        });
+        $(TABLE_ID).DataTable().rows().draw();
+        Swal.fire({
+            position: 'top-end',
+            scrollbarPadding: false,
+            type: 'info',
+            title: 'Beneficios Aplicados',
+            showConfirmButton: false,
+            timer: 2000
+        });
+    }
+
+    function clearDiscountAll() {
+        $('#valorDescuento').val(null);
+        $('#valorImpDesc').val(null);
+    }
+
+    function calculateDiscount(dataSrc, rowData, value) {
+        let discount;
+        switch (dataSrc) {
+            case 'porcentajeDescuento':
+                discount = rowData.precioConIVA * (value / 100);
+                rowData['precioOfertaConIVA'] = rowData.precioConIVA - discount;
+                rowData['importeDescConIVA'] = discount;
+                rowData[dataSrc] = value;
+                break;
+            case 'precioOfertaConIVA':
+                if (rowData.tipo === 'PRODUCTO') {
+                    if (rowData.precioConIVA < value) {
+                        value = rowData.precioConIVA;
+                    }
+                    discount = rowData.precioConIVA - value;
+                    rowData['porcentajeDescuento'] = (discount / rowData.precioConIVA) * 100;
+                    rowData['importeDescConIVA'] = discount;
+                    rowData[dataSrc] = value;
+                }
+                break;
+            case 'importeDescConIVA':
+                if (rowData.tipo === 'PRODUCTO') {
+                    if (rowData.precioConIVA < value) {
+                        value = rowData.precioConIVA;
+                    }
+                    discount = rowData.precioConIVA - value;
+                    rowData['porcentajeDescuento'] = (value / rowData.precioConIVA) * 100;
+                    rowData['precioOfertaConIVA'] = discount;
+                    rowData[dataSrc] = value;
+                }
+                break;
+        }
+
+        return rowData;
+    }
+
+    function onChangeDiscount(input) {
+        let dataSrc = $(input).data('src');
+        let row = $(input).data('row')
+        let value = parseFloat($(input).inputmask('unmaskedvalue'));
+        let rowData = $(TABLE_ID).DataTable().row(row).data();
+        rowData = calculateDiscount(dataSrc, rowData, value);
+        $(TABLE_ID).DataTable().row(row).data(rowData).draw();
+    }
+
+
+    jQuery(function ($) {
+
+        executeDecoration();
+        $.ajax({
+            type: "GET",
+            url: /*[[@{/promocion-detalle/dtJson}]]*/'',
+            data: {'idProductoPromocion': /*[[${farProductosPromociones.idProductoPromocion != null? farProductosPromociones.idProductoPromocion : 0}]]*/0},
+            dataType: 'json',
+            success: function (obj, textstatus) {
+                renderDt(obj);
+            },
+            error: function (obj, textstatus) {
+                alert(obj.msg);
+            }
+        });
+
+
+
+
+    });
+</script>

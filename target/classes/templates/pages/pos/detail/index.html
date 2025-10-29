@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html layout:decorate="~{layouts/main}" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="https://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<th:block layout:fragment="vendor-stylesheets">
+    <th:block th:insert="pages/fragments/datatables/stylesheet"/>
+    <th:block th:insert="pages/fragments/select2/stylesheet"/>
+</th:block>
+<head>
+    <title>POS</title>
+    <!--<link rel="stylesheet" type="text/css"
+          th:href="@{/vendor/eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css}"/>-->
+</head>
+<body>
+<div layout:fragment="body" th:with="readOnly=${(farOperaciones.idOperacionFactura != null && farOperaciones.idOperacionFactura > 0)}">
+    <div class="page-header pb-2 flex-column flex-sm-row align-items-start align-items-sm-center">
+        <h1 class="page-title text-primary-d2" >
+                POS
+        </h1>
+        <div class="page-tools mt-3 mt-sm-0 mb-sm-n1">
+            <a th:if="${farOperaciones.idOperacionFactura != null && farOperaciones.idOperacionFactura > 0}" class="btn btn-sm btn-primary"
+               th:href="@{/pos/print/{idOperacionFactura}(idOperacionFactura=${farOperaciones.idOperacionFactura})}"
+               target="_blank" sec:authorize="hasAuthority('WEB011')">
+                <i class="fa fa-file-pdf"></i>
+                Imprimir Documento Fiscal
+            </a>
+            <form th:if="${farOperaciones.isSaved() && (farOperaciones.idOperacionFactura == null || farOperaciones.idOperacionFactura <= 0)}"
+                  id="formGenerarDocFiscal" th:action="@{/pos/generar-docfiscal}" method="post"
+                  class="d-inline" sec:authorize="hasAuthority('WEB010')">
+                <input type="hidden" name="idOperacion" th:value="${farOperaciones.idOperacion}"/>
+                <button type="submit" class="btn btn-sm btn-primary">
+                    <i class="fa fa-receipt"></i>
+                    Generar Documento Fiscal
+                </button>
+            </form>
+
+            <a class="btn btn-sm btn-primary"
+               th:href="@{/pos/ordenes}">
+                <i class="fa fa-arrow-left"></i>
+                Regresar a &Oacute;rdenes
+
+            </a>
+        </div>
+    </div>
+    <th:block th:insert="layouts/fragments/service-response"/>
+    <form id="formOperacion" method="post" th:action="@{/pos/save}" th:object="${farOperaciones}" >
+        <input type="hidden" name="toDelete[]" id="toDelete">
+        <div class="row">
+            <div class="col-12 tabs-above">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="text-blue text-125">Total venta: <span id="sumTotal" class="text-blue text-125"></span></span>
+
+                    </div>
+
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-12">
+
+                                <th:block th:insert="pages/pos/detail/table"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <span class="text-blue text-125">Informaci&oacute;n de Cliente</span>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-12 col-md-6">
+
+                                <div class="form-group row">
+                                    <div class="col-sm-3 col-form-label text-sm-right pr-0">
+                                        <label for="farClientes" class="mb-0">Cliente</label>
+                                    </div>
+
+                                    <div class="col-sm-9">
+                                        <select class="select2 form-control" th:disabled="${readOnly}"
+                                                th:field="*{farClientes}"
+                                                data-allow-clear="true"
+                                                th:data-ajax--url="@{/clientes/s2}" required>
+                                            <option th:if="${farOperaciones.farClientes != null}"
+                                                    th:value="${farOperaciones.farClientes.idCliente}"
+                                                    th:text="${farOperaciones.farClientes.nombreCliente}"
+                                                    selected="selected"></option>
+                                        </select>
+
+
+                                        <div class="col-sm-1 text-left my-3 mb-0">
+
+                                            <button type="button" class="btn btn-primary" onclick="showDte()">DTE</button>
+                                        </div>
+
+                                    </div>
+
+
+
+
+
+                                </div>
+
+
+
+                                <div id="row-nombre-cliente" th:class="${(farOperaciones.farClientes != null && farOperaciones.farClientes.idCliente == 1)?'form-group row':'form-group row d-none'}" >
+                                    <div class="col-sm-3 col-form-label text-sm-right pr-0">
+                                        <label for="nombreCliente" class="mb-0">Nombre Cliente</label>
+                                    </div>
+
+                                    <div class="col-sm-9">
+                                        <input type="text" class="form-control"
+                                               th:field="*{nombreCliente}" maxlength="255"/>
+                                    </div>
+                                </div>
+                                <!--
+                                <div class="form-group row">
+                                    <div class="col-sm-3 col-form-label text-sm-right pr-0">
+                                        <label for="nit" class="mb-0">NIT</label>
+                                    </div>
+
+                                    <div class="col-sm-9">
+                                        <input type="text" id="nit" class="form-control col-sm-8 col-md-6"
+                                                th:value="${(farOperaciones.farClientes != null && farOperaciones.farClientes.idCliente > 1)? farOperaciones.farClientes.nit : ''}" readonly/>
+                                    </div>
+                                </div>
+
+
+                                <div class="form-group row">
+                                    <div class="col-sm-3 col-form-label text-sm-right pr-0">
+                                        <label for="dui" class="mb-0">DUI</label>
+                                    </div>
+
+                                    <div class="col-sm-9">
+                                        <input type="text" id="dui" class="form-control col-sm-8 col-md-6"
+                                               th:value="${(farOperaciones.farClientes != null && farOperaciones.farClientes.idCliente > 1)? farOperaciones.farClientes.dui:''}" readonly/>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <div class="col-sm-3 col-form-label text-sm-right pr-0">
+                                        <label for="direccion" class="mb-0">Direcci&oacute;n</label>
+                                    </div>
+
+                                    <div class="col-sm-9">
+                                        <textarea id="direccion" class="form-control col-sm-8 col-md-6"
+                                                  th:value="${(farOperaciones.farClientes != null && farOperaciones.farClientes.idCliente > 1)? farOperaciones.farClientes.direccion: ''}" readonly></textarea>
+                                    </div>
+                                </div>-->
+                            </div>
+                            <div class="col-12 col-md-6">
+
+                                <div class="form-group row">
+                                    <div class="col-sm-3 col-form-label text-sm-right pr-0">
+                                        <label for="farTipoOperaciones" class="mb-0">Tipo Documento</label>
+                                    </div>
+
+                                    <div class="col-sm-9">
+                                        <select class="select2 form-control col-sm-8 col-md-6" th:disabled="${readOnly}"
+                                                th:field="*{farTipoOperaciones}"
+                                                data-allow-clear="true"
+                                                th:data-ajax--url="@{/operacion-detalle/s2-tipo-op-pos}" required>
+                                            <option th:if="${farOperaciones.farTipoOperaciones == null}" th:value="11" th:text="Ticket"  selected="selected">
+                                            <option th:if="${farOperaciones.farTipoOperaciones != null}"
+                                                    th:value="${farOperaciones.farTipoOperaciones.idTipoOperacion}"
+                                                    th:text="${farOperaciones.farTipoOperaciones.nombreTipoOperacion}"></option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <div class="col-sm-3 col-form-label text-sm-right pr-0">
+                                        <label for="farFormasPago" class="mb-0">Forma de Pago</label>
+                                    </div>
+
+                                    <div class="col-sm-9">
+                                        <select class="select2 form-control col-sm-8 col-md-6" th:disabled="${readOnly}"
+                                                th:field="*{farFormasPago}"
+                                                data-allow-clear="true"
+                                                th:data-ajax--url="@{/formas-pago/s2-pos}" required>
+                                            <option th:if="${farOperaciones.farFormasPago != null}"
+                                                    th:value="${farOperaciones.farFormasPago.idFormaPago}"
+                                                    th:text="${farOperaciones.farFormasPago.nombreFormaPago}"
+                                                    selected="selected"></option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <!--
+                                <div class="form-group row">
+                                    <div class="col-sm-3 col-form-label text-sm-right pr-0">
+                                        <label for="diascredito" class="mb-0">D&iacute;as Cr&eacute;dito</label>
+                                    </div>
+
+                                    <div class="col-sm-9">
+                                        <input type="text" id="diascredito" class="form-control col-sm-8 col-md-6"
+                                               th:value="${(farOperaciones.farClientes != null && farOperaciones.farClientes.idCliente > 1)? farOperaciones.farClientes.diasCredito: ''}" readonly/>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <div class="col-sm-3 col-form-label text-sm-right pr-0">
+                                        <label for="creditodisp" class="mb-0">Cr&eacute;dito disponible</label>
+                                    </div>
+
+                                    <div class="col-sm-9">
+                                        <input th:data-inputmask="${'''alias'': ''currency'', ''prefix'':''' + #messages.msg('defaultCurrency') + ''''}" type="text" id="creditodisp" class="form-control col-sm-8 col-md-6 mask"
+                                               readonly/>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <div class="col-sm-3 col-form-label text-sm-right pr-0">
+                                        <label for="saldoafavor" class="mb-0">Saldo a Favor</label>
+                                    </div>
+
+                                    <div class="col-sm-9">
+                                        <input th:data-inputmask="${'''alias'': ''currency'', ''prefix'':''' + #messages.msg('defaultCurrency') + ''''}" type="text" id="saldoafavor" class="form-control col-sm-8 col-md-6 mask"
+                                               th:value="${(farOperaciones.farClientes != null && farOperaciones.farClientes.idCliente > 1)? farOperaciones.farClientes.saldoAnticipo:''}" readonly/>
+                                    </div>
+                                </div>
+                                -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-info my-3" type="submit" th:disabled="${readOnly}">
+                    <i class="fa fa-save mr-1"></i>
+                    Guardar
+                </button>
+
+            </div>
+
+        </div>
+        <input type="hidden"  th:field="*{idOperacion}" />
+        <input type="hidden"  th:field="*{totalConIva}" />
+        <input type="hidden"  th:field="*{totalExento}" />
+        <input type="hidden"  th:field="*{totalGravado}" />
+        <!--<input type="hidden"  th:value="${farOperaciones.farClientes.idTipoCliente}" />-->
+    </form>
+
+    <form id="reporteForm" th:action="@{/reportes/reportetiquete}" method="get" target="_blank">
+        <input type="hidden" id="idOperacion" name="idOperacion" th:value="${farOperaciones.idOperacion}">
+    </form>
+
+    <th:block th:insert="pages/pos/fragments/modal-select-product"/>
+
+
+
+
+    <form th:action="@{/clientes/obtener-saldo-disponible}" id="formObtenerSaldoDisponible" method="post">
+        <input type="hidden" name="idCliente" id="idCliente"/>
+        <input type="hidden" name="total" id="total"/>
+    </form>
+
+    <form th:action="@{/pos/eliminar-items}" id="formElimninarItems" method="post">
+        <input type="hidden" name="idOperacion" th:value="${farOperaciones.idOperacion}"/>
+    </form>
+
+    <form th:action="@{/operacion-detalle/eliminar-item}" id="formEliminarItem" method="post">
+        <input type="hidden" name="idTransaccion" id="idTransaccion"/>
+    </form>
+
+    <form th:action="@{/pos/onChangeOperacionCliente}" id="formOnChangeOperacionCliente" method="post">
+        <input type="hidden" name="idOperacion" th:value="${farOperaciones.idOperacion}"/>
+        <input type="hidden" name="idTipoClienteOld" id="idTipoClienteOld" th:value="0"/>
+        <input type="hidden" name="idTipoClienteNew" id="idTipoClienteNew" th:value="0"/>
+    </form>
+
+    <th:block th:insert="pages/pos/detail/form"/>
+
+</div>
+<th:block layout:fragment="vendor-scripts">
+    <script type="text/javascript" th:src="@{/vendor/html5-qrcode/html5-qrcode.min.js}"></script>
+    <script type="text/javascript" th:src="@{/vendor/bootstrap-touchspin/dist/jquery.bootstrap-touchspin.min.js}"></script>
+    <th:block th:insert="pages/fragments/select2/scripts"/>
+    <!--<th:block th:insert="pages/fragments/datetimepicker/scripts"/>-->
+    <th:block th:insert="pages/fragments/datatables/scripts"/>
+    <th:block th:insert="pages/fragments/form/scripts"/>
+
+</th:block>
+<th:block layout:fragment="custom-scripts" th:with="readOnly=${(farOperaciones.idOperacionFactura != null && farOperaciones.idOperacionFactura > 0)}">
+    <th:block th:insert="pages/pos/detail/scripts"/>
+</th:block>
+</body>
+</html>

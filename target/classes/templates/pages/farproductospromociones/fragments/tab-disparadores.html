@@ -1,0 +1,31 @@
+<div class="col-12 col-md-6">
+    <div class="form-group row">
+        <div class="col-sm-3 col-form-label text-sm-right pr-0">
+            <label for="farClientesGruposDescuentos" class="mb-0">Grupo de Descuento
+                Cliente</label>
+        </div>
+
+        <div class="col-sm-9">
+            <select class="select2 form-control col-sm-8 col-md-6"
+                    th:field="*{farClientesGruposDescuentos}"
+                    data-allow-clear="true"
+                    th:data-ajax--url="@{/clientes-grupos-descuentos/s2}" required>
+                <option th:if="${farProductosPromociones.farClientesGruposDescuentos != null}"
+                        th:value="${farProductosPromociones.farClientesGruposDescuentos.idGrupoDescuentoCliente}"
+                        th:text="${farProductosPromociones.farClientesGruposDescuentos.nombreGrupoDescuentoCliente}"
+                        selected="selected"></option>
+            </select>
+        </div>
+    </div>
+    <div class="form-group row">
+        <div class="col-sm-3 col-form-label text-sm-right pr-0">
+            <label for="importeMinimo" class="mb-0">Importe para Disparar</label>
+        </div>
+
+        <div class="col-sm-9">
+            <input data-inputmask="'alias': 'currency'"
+                   class="form-control col-sm-8 col-md-6 mask"
+                   th:field="*{importeMinimo}" required/>
+        </div>
+    </div>
+</div>

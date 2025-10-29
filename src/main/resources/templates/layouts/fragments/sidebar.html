@@ -1,0 +1,94 @@
+<div class="sidebar-inner" xmlns:th="https://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+    <div class="ace-scroll flex-grow-1" ace-scroll>
+
+        <!--<div class="sidebar-section my-2">
+            <th:block th:insert="layouts/fragments/sidebar-header"/>
+        </div>-->
+
+        <ul class="nav has-active-border" role="navigation" aria-label="Main">
+            <!-- dynamic menu goes here -->
+            <li class="nav-item-caption">
+                <span class="fadeable pl-3" th:text="#{menu}"></span>
+                <span class="fadeinable mt-n2 text-125">&hellip;</span>
+                <!--
+                         OR something like the following (with .hideable text)
+                     -->
+                <!--
+                         <div class="hideable">
+                             <span class="pl-3">MAIN</span>
+                         </div>
+                         <span class="fadeinable mt-n2 text-125">&hellip;</span>
+                     -->
+            </li>
+
+
+            <!--            <li class="nav-item" th:classappend="@{/}==${currentURL}?'active':''">
+
+                            <a th:href="@{/}" class="nav-link">
+                                <i class="nav-icon fa fa-tachometer-alt"></i>
+                                <span class="nav-text fadeable">
+                                 <span>Dashboard</span>
+                                </span>
+
+
+                            </a>
+
+                            <b class="sub-arrow"></b>
+
+                        </li>-->
+
+            <!--<li class="nav-item">
+
+                <a th:href="@{/}" class="nav-link" th:classappend="@{/}==${currentURL}?'active':''">
+                    <i class="nav-icon fa fa-tachometer-alt"></i>
+                    <span class="nav-text fadeable">
+                  	  <span>Dashboard</span>
+                    </span>
+                </a>
+                <b class="sub-arrow"></b>
+            </li>-->
+           <li class="nav-item">
+                <a href="#" class="nav-link dropdown-toggle">
+                    <i class="nav-icon fa fa-list"></i>
+                    <span class="nav-text fadeable">
+                  	  <span>Gestionar</span>
+                    </span>
+
+                    <b class="caret fa fa-angle-left rt-n90"></b>
+                  <!--  &lt;!&ndash; or you can use custom icons &ndash;&gt;
+                    &lt;!&ndash;
+                  	 	<b class="caret caret-shown fa fa-minus text-80"></b>
+                  	 	<b class="caret caret-hidden fa fa-plus text-80"></b>
+                  	 &ndash;&gt;-->
+                </a>
+                <div class="hideable submenu collapse">
+                    <ul class="submenu-inner">
+                        <li class="nav-item" th:classappend="${#strings.contains(currentURL,'/clientes')}?'active':''">
+                            <a th:href="@{/clientes}" class="nav-link">
+                              <span class="nav-text">
+                                      <span>Clientes</span>
+                              </span>
+                            </a>
+                        </li>
+                        <li class="nav-item" th:classappend="${#strings.contains(currentURL,'/ubicaciones')}?'active':''">
+                            <a th:href="@{/ubicaciones}" class="nav-link">
+                              <span class="nav-text">
+                                      <span>Ubicaciones</span>
+                              </span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <b class="sub-arrow"></b>
+            </li>
+        </ul>
+
+    </div><!-- /.sidebar scroll -->
+
+
+    <!-- <div class="sidebar-section">
+         <th:block th:insert="layouts/fragments/sidebar-footer"/>
+     </div>-->
+
+</div>

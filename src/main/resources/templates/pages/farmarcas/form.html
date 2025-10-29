@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html layout:decorate="~{layouts/main}" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="https://www.thymeleaf.org">
+<th:block layout:fragment="vendor-stylesheets">
+    <th:block th:insert="pages/fragments/select2/stylesheet"/>
+</th:block>
+<head>
+    <title th:text="${farMarcas.idMarca != null ? 'Editar ' + farMarcas.nombreMarca : 'Nueva Marca' }"></title>
+</head>
+<body>
+<div layout:fragment="body">
+    <div class="page-header pb-2 flex-column flex-sm-row align-items-start align-items-sm-center">
+        <h1 class="page-title text-primary-d2">
+            <span th:text="${farMarcas.idMarca != null ? 'Editar Marca' : 'Nueva Marca' }"></span>
+            <small class="page-info text-secondary-d2" th:if="${farMarcas.idMarca != null}">
+                <i class="fa fa-angle-double-right text-80"></i>
+                <span th:text="${farMarcas.idMarca != null ? farMarcas.nombreMarca : '' }"></span>
+            </small>
+        </h1>
+        <div class="page-tools mt-3 mt-sm-0 mb-sm-n1">
+            <a class="btn btn-sm btn-primary"
+               th:href="@{/marcas}">
+                <i class="fa fa-arrow-left"></i>
+                Regresar a Marcas
+            </a>
+        </div>
+    </div>
+    <th:block th:insert="layouts/fragments/service-response"/>
+    <form id="formProducto" th:action="@{/marcas/save}" method="post" th:object="${farMarcas}">
+        <input type="hidden" th:field="*{activo}" />
+        <input type="hidden" th:field="*{idMarca}" />
+        <div th:if="${#fields.hasAnyErrors()}"
+             role="alert"
+             class="alert alert-warning d-flex align-items-center bgc-warning-l3 brc-warning-m2 border-2 ">
+            <ul>
+                <li th:each="err : ${#fields.allErrors()}" th:text="${err}"/>
+            </ul>
+            <button type="button" class="close align-self-start ml-3 text-danger-d2 text-150" data-dismiss="alert"
+                    aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div class="modal-body">
+
+            <div class="form-group row">
+                <div class="col-sm-3 col-form-label text-sm-right pr-0">
+                    <label class="mb-0">Nombre</label>
+                </div>
+
+                <div class="col-sm-9">
+                    <input type="text" class="form-control" th:field="*{nombreMarca}"
+                           required/>
+                </div>
+            </div>
+        <!--Prueba de commit-->
+        </div>
+        <div class="modal-footer">
+            <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+    </form>
+
+</div>
+<th:block layout:fragment="vendor-scripts">
+    <th:block th:insert="pages/fragments/select2/scripts"/>
+    <th:block th:insert="pages/fragments/form/scripts"/>
+
+</th:block>
+<th:block layout:fragment="custom-scripts">
+
+    <script type="text/javascript">
+        const FORM_PRODUCTO = '#formProducto';
+        $(FORM_PRODUCTO).validate({
+            submitHandler: function (form) {
+                showConfirmMessage('Confirmar Guardado', function () {
+                    form.submit();
+                });
+            }
+        });
+    </script>
+
+</th:block>
+</body>
+</html>

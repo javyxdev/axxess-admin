@@ -1,0 +1,66 @@
+<script type="text/javascript" th:inline="javascript" xmlns:th="https://www.thymeleaf.org">
+
+    const TABLE_ID = '#farProductosDt';
+    const URL_EDIT = /*[[@{/familias/}]]*/ null;
+    const FORM_DELETE_ID = '#formDeleteProductos';
+    const  CAN_EDIT = true;
+    const  CAN_DELETE = true;
+
+    function renderActions(data, type, row, meta) {
+        let html = '';
+        html += CAN_EDIT ? ' <a data-rel="tooltip" data-placement="left" onclick="edit(' + meta.row + ')" title="Editar" href="javascript:void(0)" class="m-2"><i class="fa fa-edit text-blue-m1 text-120"></i></a>':'';
+        html += CAN_DELETE? ' <a data-rel="tooltip" data-placement="left"  onclick="delReg(' + meta.row + ')" title="Eliminar" href="#" class="m-2"><i class="fa fa-trash text-blue-m1 text-120"></i></a>':'';
+        return html;
+    }
+
+    function edit(row) {
+        let data = $(TABLE_ID).DataTable().row(row).data();
+        let id = data.idProductoFamilia;
+        window.location.href = URL_EDIT + id;
+    }
+
+    function delReg(row) {
+        let rowData = $(TABLE_ID).DataTable().row(row).data();
+        populateForm($(FORM_DELETE_ID)[0], rowData);
+        let url = /*[[@{/familias/delete}]]*/'';
+        let data = $(FORM_DELETE_ID).serialize();
+        showConfirmMessage('Desea Eliminar la Familia: ' + rowData.nombreProductoFamilia, function () {
+            ajaxPostCall(url, data, null, function (result) {
+                $(TABLE_ID).DataTable().ajax.reload(null, false);
+            });
+        });
+    }
+
+
+    jQuery(function ($) {
+
+       $(TABLE_ID).DataTable({
+            ajax: /*[[@{/familias/dt}]]*/'',
+            serverSide: true,
+            columns: [
+
+                {
+                    data: 'idProductoFamilia'
+                }
+                , {
+                    data: 'nombreProductoFamilia'
+                }
+                ,  {
+                    data: 'idProductoFamilia',
+                    searchable: false,
+                    orderable: false,
+                    render: renderActions
+                },{
+                    data: 'activo',
+                    visible: false
+                }
+            ],
+            order: [
+                [
+                    0, 'desc'
+                ]
+            ]
+        });
+
+    });
+</script>

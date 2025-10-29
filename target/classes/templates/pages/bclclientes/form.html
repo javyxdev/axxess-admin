@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html layout:decorate="~{layouts/main}" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="https://www.thymeleaf.org">
+<th:block layout:fragment="vendor-stylesheets">
+    <th:block th:insert="pages/fragments/select2/stylesheet"/>
+</th:block>
+<head>
+    <title th:text="${bclClientes.getIdCliente() != null ? 'Editar ' + bclClientes.getNombreCliente() : 'Nuevo Cliente' }"></title>
+</head>
+<body>
+<div layout:fragment="body">
+    <div class="page-header pb-0 flex-column flex-sm-row align-items-start align-items-sm-center">
+        <h1 class="page-title">
+            <span th:text="${bclClientes.getIdCliente() != null ? 'Editar Cliente' : 'Nuevo Cliente' }"></span>
+            <small class="page-info " th:if="${bclClientes.getIdCliente() != null}">
+                <i class="fa fa-angle-double-right text-80"></i>
+                <span th:text="${bclClientes.getIdCliente() != null ? bclClientes.getNombreCliente() : '' }"></span>
+            </small>
+        </h1>
+        <div class="page-tools mt-3 mt-sm-0 mb-sm-n1">
+            <a class="btn btn-sm btn-primary"
+               th:href="@{/clientes}">
+                <i class="fa fa-arrow-left"></i>
+                Regresar a Listado de Clientes
+            </a>
+        </div>
+    </div>
+    <th:block th:insert="layouts/fragments/service-response"/>
+    <form id="formClientes" th:action="@{/clientes/save}" method="post" th:object="${bclClientes}">
+        <div th:if="${#fields.hasAnyErrors()}"
+             role="alert"
+             class="alert alert-warning d-flex align-items-center bgc-warning-l3 brc-warning-m2 border-2 ">
+            <ul>
+                <li th:each="err : ${#fields.allErrors()}" th:text="${err}"/>
+            </ul>
+            <button type="button" class="close align-self-start ml-3 text-danger-d2 text-150" data-dismiss="alert"
+                    aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group row">
+                <div class="col-sm-2 col-form-label text-sm-right pr-0">
+                    <label class="mb-0">Código:</label>
+                </div>
+
+                <div class="col-sm-2">
+                    <input type="text" class="form-control" th:field="*{idCliente}" th:readonly="true"/>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-sm-2 col-form-label text-sm-right pr-0">
+                    <label class="mb-0">Cliente:</label>
+                </div>
+
+                <div class="col-sm-9">
+                    <input type="text" class="form-control" th:field="*{nombreCliente}"
+                           required/>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-sm-2 col-form-label text-sm-right pr-0">
+                    <label class="mb-0">Telefono:</label>
+                </div>
+
+                <div class="col-sm-9">
+                    <input type="text" class="form-control" th:field="*{telefono}"
+                           required/>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-sm-2 col-form-label text-sm-right pr-0">
+                    <label class="mb-0">Marcas:</label>
+                </div>
+                <div class="col-sm-9">
+                    <select class="select2 form-control col-sm-8 col-md-6"
+                            data-allow-clear="true"
+                            name="marcas"
+                            multiple="multiple"
+                            th:data-ajax--url="@{/clientes/s2-marcas}" required>
+
+                        <!-- Opción para añadir los valores preseleccionados desde bclClientesMarcasList -->
+                        <th:block th:each="marca : ${bclClientesMarcasList}">
+                            <option th:value="${marca.getFarMarcas().getIdMarca()}" th:text="${marca.getFarMarcas().getNombreMarca()}" th:selected="true"></option>
+                        </th:block>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-sm-2 col-form-label text-sm-right pr-0">
+                    <label class="mb-0">Ubicaci&oacute;n</label>
+                </div>
+                <div class="col-sm-8">
+                    <select class="select2 form-control col-sm-8 col-md-6"
+                            th:field="*{bclUbicaciones}"
+                            data-allow-clear="true"
+                            th:data-ajax--url="@{/clientes/s2-ubicaciones}" required>
+
+                        <option th:if="${bclClientes.bclUbicaciones != null}"
+                                th:value="${bclClientes.bclUbicaciones.idUbicacion}"
+                                th:text="${bclClientes.bclUbicaciones.nombreUbicacion}"
+                                selected="selected"></option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="submit" class="btn btn-success"><i class="fa fa-save text-white text-120"></i>&nbsp;&nbsp;Guardar</button>
+        </div>
+    </form>
+
+</div>
+<th:block layout:fragment="vendor-scripts">
+    <th:block th:insert="pages/fragments/select2/scripts"/>
+    <th:block th:insert="pages/fragments/form/scripts"/>
+
+</th:block>
+<th:block layout:fragment="custom-scripts">
+
+    <script type="text/javascript">
+        const FORM_CLIENTES = '#formClientes';
+        $(FORM_CLIENTES).validate({
+            submitHandler: function (form) {
+                showConfirmMessage('Confirmar Guardado', function () {
+                    form.submit();
+                });
+            }
+        });
+    </script>
+
+</th:block>
+</body>
+</html>

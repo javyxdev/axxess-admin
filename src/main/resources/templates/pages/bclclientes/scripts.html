@@ -1,0 +1,88 @@
+<script type="text/javascript" th:inline="javascript" xmlns:th="https://www.thymeleaf.org">
+
+    const TABLE_ID = '#bclClientesDt';
+    const URL_EDIT = /*[[@{/clientes/}]]*/ null;
+    const FORM_DELETE_ID = '#formDeleteCliente';
+    const CAN_EDIT = true;
+    const CAN_DELETE = true;
+    const URL_LOAD_MARCAS = /*[[@{/clientes/get-clientes-marcas/}]]*/ null;
+
+    function renderActions(data, type, row, meta) {
+        let html = '';
+        html += CAN_EDIT ? ' <a data-rel="tooltip" data-placement="left" onclick="edit(' + meta.row + ')" title="Editar" href="javascript:void(0)" class="m-2"><i class="fa fa-edit text-primary text-120"></i></a>':'';
+        html += CAN_DELETE? ' <a data-rel="tooltip" data-placement="left"  onclick="delReg(' + meta.row + ')" title="Eliminar" href="#" class="m-2"><i class="fa fa-trash-alt text-danger text-120"></i></a>':'';
+        return html;
+    }
+
+    function edit(row) {
+        let data = $(TABLE_ID).DataTable().row(row).data();
+        let id = data.idCliente;
+        window.location.href = URL_EDIT + id;
+    }
+
+    function loadMarcasByCliente(idCliente){
+        $.ajax({
+            data: { idCliente: idCliente },
+            url: URL_LOAD_MARCAS ,
+            type: 'GET',
+            dataType: 'json',
+            success: function (result) {
+                alert(result);
+            },
+            error: function (jqXHR,errorTextStatus, status) {
+                swalWithBootstrapButtons.fire(
+                    'ERROR',
+                    'Error en la petición: ' + errorTextStatus,
+                    'error'
+                )
+            }
+        });
+    }
+
+    function delReg(row) {
+        let rowData = $(TABLE_ID).DataTable().row(row).data();
+        populateForm($(FORM_DELETE_ID)[0], rowData);
+        let url = /*[[@{/clientes/delete}]]*/'';
+        let data = $(FORM_DELETE_ID).serialize();
+        showConfirmMessage('Desea eliminar el cliente: ' + rowData.nombreCliente, function () {
+            ajaxPostCall(url, data, null, function (result) {
+                $(TABLE_ID).DataTable().ajax.reload(null, false);
+            });
+        });
+    }
+
+    jQuery(function ($) {
+
+        $(TABLE_ID).DataTable({
+            ajax: /*[[@{/clientes/dt}]]*/'',
+            serverSide: true,
+            columns: [
+
+                {
+                    data: 'idCliente'
+                }
+                , {
+                    data: 'nombreCliente'
+                }
+                , {
+                    data: 'telefono'
+                }
+                , {
+                    data: 'bclUbicaciones.nombreUbicacion'
+                }
+                , {
+                    data: 'idCliente',
+                    searchable: false,
+                    orderable: false,
+                    render: renderActions
+                }
+            ],
+            order: [
+                [
+                    1, 'asc'
+                ]
+            ]
+        });
+
+    });
+</script>

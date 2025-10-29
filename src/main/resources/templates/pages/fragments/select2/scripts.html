@@ -1,0 +1,52 @@
+<script type="text/javascript" th:src="@{/vendor/select2/dist/js/select2.min.js}"></script>
+<script type="text/javascript" th:src="@{'/vendor/select2/dist/js/i18n/' + #{s2Lang} + '.js'}"></script>
+<script type="text/javascript" th:inline="javascript">
+    $.fn.select2.defaults.set('placeholder',/*[[#{s2DefaultPlaceholder}]]*/'');
+    $.fn.select2.defaults.set('language',/*[[#{s2Lang}]]*/'');
+    $.fn.select2.defaults.set('width', '100%');
+
+    const select2single = function (element, rows) {
+        $(element)
+            .select2({
+                ajax: {
+                    dataType: 'json',
+                    data: function (params) {
+                        return {
+                            q: params.term, // search term
+                            page: params.page || 1,
+                            rows: rows
+                        };
+                    },
+                    cache: true
+                }
+            });
+        $(element).on("select2:close", function (e) {
+            $(this).valid();
+        });
+    }
+
+    //Filter for datatable
+    const createFilterDtS2 = function (table, selector) {
+        $(selector).on('select2:select', function (e) {
+            const dt = '#' + table;
+            let column = parseInt($(this).data('column'));
+            let id = e.params.data.id;
+            if ($(table).DataTable().column(column).search() !== id) {
+                performSearchDt(dt, column, id);
+            }
+        });
+        $(selector).on('select2:clear', function (e) {
+            const dt = '#' + table;
+            let column = parseInt($(this).data('column'));
+            performSearchDt(dt, column, "");
+
+        });
+    }
+
+    jQuery(function ($) {
+        $('.select2').each(function (index, element) {
+            let rows = $(element).data('rows') || 10;
+            select2single(element, rows);
+        });
+    });
+</script>

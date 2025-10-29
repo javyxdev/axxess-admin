@@ -1,0 +1,321 @@
+<script type="text/javascript" th:inline="javascript" xmlns:th="https://www.thymeleaf.org">
+
+    const TABLE_SUCURSALES = '#farProductosPromocionesSucursalesDt';
+    let deletedSucursales = [];
+
+    function showSelectProductModal() {
+        $('#selectProductModal').modal('show');
+        resetFormData($("#formSelectProducts"));
+    }
+
+    function showSelectFamilyModal() {
+        $('#selectFamilyModal').modal('show');
+        resetFormData($("#formSelectFamily"));
+    }
+
+    function showSelectSucursalModal() {
+        $('#selectSucursalModal').modal('show');
+        resetFormData($("#formSelectSucursal"));
+    }
+
+    function showSelectLineaModal() {
+        $('#selectLineaModal').modal('show');
+        resetFormData($("#formSelectLinea"));
+    }
+
+    function renderActions(data, type, row, meta) {
+        let html = '';
+        if (row.idProducto) {
+            html += '<input type="hidden" name="farProductosPromocionesDetalles[' + meta.row + '].farProductos.idProducto" value="' + row.idProducto + '" />';
+        }
+        if (row.idProductoFamilia) {
+            html += '<input type="hidden" name="farProductosPromocionesDetalles[' + meta.row + '].farProductosFamilias.idProductoFamilia" value="' + row.idProductoFamilia + '" />';
+        }
+        if (row.idLinea) {
+            html += '<input type="hidden" name="farProductosPromocionesDetalles[' + meta.row + '].farProductosLineas.idLinea" value="' + row.idLinea + '" />';
+        }
+        if (row.idProductoPromocionDetalle) {
+            html += '<input type="hidden" name="farProductosPromocionesDetalles[' + meta.row + '].idProductoPromocionDetalle" value="' + row.idProductoPromocionDetalle + '" />';
+        }
+        html += ' <a data-rel="tooltip" data-placement="left"  onclick="deleteDetail(' + meta.row + ')" title="Eliminar" href="javascript:void(0)" class="m-2"><i class="fa fa-window-close text-blue-m1 text-120"></i></a>';
+        return html;
+    }
+
+    function deleteDetail(row) {
+        let rowData = $(TABLE_ID).DataTable().row(row).data();
+        if (rowData.idProductoPromocionDetalle) {
+            deleted.push(rowData.idProductoPromocionDetalle);
+            $('#toDelete').val(deleted.toString())
+        }
+        $(TABLE_ID).DataTable().row(row).remove();
+        $(TABLE_ID).DataTable().rows().invalidate().draw();
+    }
+
+    function addButton() {
+        $(TABLE_ID + '_wrapper .table-tools-col')
+            .append('<div class="dropdown d-inline">\n' +
+                '                                    <button class="btn btn-sm btn-primary dropdown-toggle" type="button"\n' +
+                '                                            data-toggle="dropdown"\n' +
+                '                                            aria-haspopup="true" aria-expanded="false">\n' +
+                '                                        <i class="fa fa-plus"></i> Agregar\n' +
+                '                                    </button>\n' +
+                '                                    <div class="dropdown-menu dropdown-caret">\n' +
+                '                                        <a onclick="showSelectProductModal()" class="dropdown-item"\n' +
+                '                                           href="javascript:void(0)">Producto</a>\n' +
+                '                                        <a onclick="showSelectFamilyModal()" class="dropdown-item"\n' +
+                '                                           href="javascript:void(0)">Familia</a>\n' +
+                '                                        <a onclick="showSelectLineaModal()" class="dropdown-item"\n' +
+                '                                           href="javascript:void(0)">Marca</a>\n' +
+                '                                    </div>\n' +
+                '                                </div>');
+    }
+
+    function maskInputs() {
+        $(".mask").inputmask({
+            removeMaskOnSubmit: true,
+            onKeyDown: function (event, buffer, caretPos, opts) {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    $(this).trigger("blur");
+                }
+                return this;
+            }
+        });
+    }
+
+    function executeDecoration() {
+        $(".mask").inputmask();
+        $("#products")
+            .select2({
+                ajax: {
+                    data: function (params) {
+                        let codigos = $(TABLE_ID).DataTable().rows().data().pluck('idProducto')
+                            .filter(function (el) {
+                                return el != null;
+                            });
+                        let idTipoCliente = $('#farClientesTiposPrecios').select2('data')[0];
+                        return {
+                            q: params.term || '.*',
+                            page: params.page || 1,
+                            rows: 25,
+                            idTipoClientePrecio: idTipoCliente ? idTipoCliente.id : 0,
+                            codigosActuales: codigos.length > 0 ? codigos.toArray() : ['000']
+                        };
+                    }
+                }
+            });
+
+        $("#families")
+            .select2({
+                ajax: {
+                    data: function (params) {
+                        let codigos = $(TABLE_ID).DataTable().rows().data().pluck('idProductoFamilia')
+                            .filter(function (el) {
+                                return el != null;
+                            });
+                        return {
+                            q: params.term || '.*',
+                            page: params.page || 1,
+                            rows: 25,
+                            codigosActuales: codigos.length > 0 ? codigos.toArray() : ['000']
+                        };
+                    }
+                }
+            });
+
+        $("#lineas")
+            .select2({
+                ajax: {
+                    data: function (params) {
+                        let codigos = $(TABLE_ID).DataTable().rows().data().pluck('idLinea')
+                            .filter(function (el) {
+                                return el != null;
+                            });
+                        return {
+                            q: params.term || '.*',
+                            page: params.page || 1,
+                            rows: 25,
+                            codigosActuales: codigos.length > 0 ? codigos.toArray() : ['000']
+                        };
+                    }
+                }
+            });
+
+        $("#sucursalesS2")
+            .select2({
+                ajax: {
+                    data: function (params) {
+                        let codigos = $(TABLE_SUCURSALES).DataTable().rows().data().pluck('farSucursales')
+                            .filter(function (el) {
+                                return el != null;
+                            }).map(sucursal => sucursal.idSucursal);
+                        return {
+                            q: params.term || '.*',
+                            page: params.page || 1,
+                            rows: 25,
+                            codigosActuales: codigos.length > 0 ? codigos.toArray() : ['000']
+                        };
+                    }
+                }
+            });
+
+        $("#formSelectProducts").validate({
+            submitHandler: function (form) {
+                let data = $('#products').select2('data').map(selected => selected.extraData);
+                $(TABLE_ID).DataTable().rows.add(data);
+                $(TABLE_ID).DataTable().rows().invalidate().draw();
+                $('#selectProductModal').modal('hide');
+            }
+        });
+
+        $("#formSelectFamily").validate({
+            submitHandler: function (form) {
+                let data = $('#families').select2('data').map(selected => selected.extraData);
+                $(TABLE_ID).DataTable().rows.add(data);
+                $(TABLE_ID).DataTable().rows().invalidate().draw();
+                $('#selectFamilyModal').modal('hide');
+            }
+        });
+
+        $("#formSelectLinea").validate({
+            submitHandler: function (form) {
+                let data = $('#lineas').select2('data').map(selected => selected.extraData);
+                $(TABLE_ID).DataTable().rows.add(data);
+                $(TABLE_ID).DataTable().rows().invalidate().draw();
+                $('#selectLineaModal').modal('hide');
+            }
+        });
+
+        $("#formSelectSucursal").validate({
+            submitHandler: function (form) {
+                let data = $('#sucursalesS2').select2('data').map(function (selected) {
+                    return {idProductoPromocionSucursal: '', farSucursales: selected.extraData};
+                });
+                $(TABLE_SUCURSALES).DataTable().rows.add(data);
+                $(TABLE_SUCURSALES).DataTable().rows().invalidate().draw();
+                $('#selectSucursalModal').modal('hide');
+            }
+        });
+
+        $("#formPromocion").validate({
+            ignore: [],
+            submitHandler: function (form) {
+                showConfirmMessage('Confirmar Promoción', function () {
+                    form.submit();
+                });
+            },
+            invalidHandler: function (event, validator) {
+                // 'this' refers to the form
+                var errors = validator.numberOfInvalids();
+                if (errors) {
+                    var message = errors == 1
+                        ? 'Hace falta 1 campo. Favor revisar en todas las pestañas'
+                        : 'Hacen falta ' + errors + ' campos. Favor revisar en todas las pestañas';
+                    swalWithBootstrapButtons.fire(message);
+                }
+            }
+        });
+
+        $.ajax({
+            type: "GET",
+            url: /*[[@{/promocion-sucursales/dtJson}]]*/'',
+            data: {'idProductoPromocion': /*[[${farProductosPromociones.idProductoPromocion != null? farProductosPromociones.idProductoPromocion : 0}]]*/0},
+            dataType: 'json',
+            success: function (obj, textstatus) {
+                renderDtSucursales(obj);
+            },
+            error: function (obj, textstatus) {
+                alert(obj.msg);
+            }
+        });
+
+        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+            let active = $(e.target).attr('id'); // newly activated tab
+            if (active === 'sucursales-tab') {
+                $(TABLE_SUCURSALES).DataTable().rows().draw();
+            }
+        })
+    }
+
+    function addAllSucursales(){
+        let codigos = $(TABLE_SUCURSALES).DataTable().rows().data().pluck('farSucursales')
+            .filter(function (el) {
+                return el != null;
+            }).map(sucursal => sucursal.idSucursal);
+
+        $.ajax({
+            type: "GET",
+            url: /*[[@{/sucursales/all}]]*/'',
+            data:{ codigosActuales: codigos.length > 0 ? codigos.toArray() : ['0']},
+            dataType: 'json',
+            success: function (obj, textstatus) {
+                let data = obj.map(function (selected) {
+                    return {idProductoPromocionSucursal: '', farSucursales: selected};
+                });
+                $(TABLE_SUCURSALES).DataTable().rows.add(data);
+                $(TABLE_SUCURSALES).DataTable().rows().invalidate().draw();
+            },
+            error: function (obj, textstatus) {
+                alert(obj.msg);
+            }
+        });
+    }
+
+
+    function renderDtSucursales(data) {
+        $(TABLE_SUCURSALES).DataTable({
+            data: data,
+            paging: false,
+            columns: [
+                {
+                    data: 'farSucursales.nombreSucursal'
+                }, {
+                    data: 'idProductoPromocionSucursal',
+                    render: renderActionsSucursal
+                }, {
+                    data: 'farSucursales.idSucursal',
+                    visible: false
+                }
+            ],
+            order: [
+                [
+                    2, 'asc'
+                ]
+            ]
+        }).on('init.dt', function () {
+            addButtonSucursales();
+        });
+    }
+
+    function addButtonSucursales() {
+        $(TABLE_SUCURSALES + '_wrapper .table-tools-col')
+            .append('<button class="btn btn-sm btn-primary ml-1" onclick="addAllSucursales()" type="button">\n' +
+                '                                        <i class="fa fa-plus"></i> Agregar Todas\n' +
+                '                                    </button>\n'+
+                '<button class="btn btn-sm btn-primary ml-1" onclick="showSelectSucursalModal()" type="button">\n' +
+                '                                        <i class="fa fa-plus"></i> Agregar\n' +
+                '                                    </button>\n');
+    }
+
+    function renderActionsSucursal(data, type, row, meta) {
+        let html = '';
+        if (row.idProductoPromocionSucursal) {
+            html += '<input type="hidden" name="farProductosPromocionesSucursales[' + meta.row + '].idProductoPromocionSucursal" value="' + row.idProductoPromocionSucursal + '" />';
+        }
+        if (row.farSucursales) {
+            html += '<input type="hidden" name="farProductosPromocionesSucursales[' + meta.row + '].farSucursales.idSucursal" value="' + row.farSucursales.idSucursal + '" />';
+        }
+        html += ' <a data-rel="tooltip" data-placement="left"  onclick="deleteDetailSucursal(' + meta.row + ')" title="Eliminar" href="javascript:void(0)" class="m-2"><i class="fa fa-window-close text-blue-m1 text-120"></i></a>';
+        return html;
+    }
+
+    function deleteDetailSucursal(row) {
+        let rowData = $(TABLE_SUCURSALES).DataTable().row(row).data();
+        if (rowData.idProductoPromocionSucursal) {
+            deletedSucursales.push(rowData.idProductoPromocionSucursal);
+            $('#toDeleteSucursales').val(deletedSucursales.toString())
+        }
+        $(TABLE_SUCURSALES).DataTable().row(row).remove();
+        $(TABLE_SUCURSALES).DataTable().rows().invalidate().draw();
+    }
+</script>

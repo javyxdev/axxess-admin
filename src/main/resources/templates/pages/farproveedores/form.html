@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html layout:decorate="~{layouts/main}" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="https://www.thymeleaf.org">
+<th:block layout:fragment="vendor-stylesheets">
+    <th:block th:insert="pages/fragments/select2/stylesheet"/>
+</th:block>
+<head>
+    <title th:text="${farProveedores.idProveeedor != null ? 'Editar ' + farProveedores.nombreProveedor : 'Nuevo Proveedor' }"></title>
+</head>
+<body>
+<div layout:fragment="body">
+    <div class="page-header pb-2 flex-column flex-sm-row align-items-start align-items-sm-center">
+        <h1 class="page-title text-primary-d2">
+            <span th:text="${farProveedores.idProveeedor != null ? 'Editar Proveedor' : 'Nuevo Proveedor' }"></span>
+            <small class="page-info text-secondary-d2" th:if="${farProveedores.idProveeedor != null}">
+                <i class="fa fa-angle-double-right text-80"></i>
+                <span th:text="${farProveedores.idProveeedor != null ? farProveedores.idProveeedor : '' }"></span>
+            </small>
+        </h1>
+        <div class="page-tools mt-3 mt-sm-0 mb-sm-n1">
+            <a class="btn btn-sm btn-primary"
+               th:href="@{/proveedores}">
+                <i class="fa fa-arrow-left"></i>
+                Regresar a Listado de Proveedores
+            </a>
+        </div>
+    </div>
+    <th:block th:insert="layouts/fragments/service-response"/>
+    <form id="formProveedor" th:action="@{/proveedores/save}" method="post" th:object="${farProveedores}">
+        <div th:if="${#fields.hasAnyErrors()}"
+             role="alert"
+             class="alert alert-warning d-flex align-items-center bgc-warning-l3 brc-warning-m2 border-2 ">
+            <ul>
+                <li th:each="err : ${#fields.allErrors()}" th:text="${err}"/>
+            </ul>
+            <button type="button" class="close align-self-start ml-3 text-danger-d2 text-150" data-dismiss="alert"
+                    aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group row">
+                        <div class="col-sm-1 col-form-label text-sm-left pr-0">
+                            <label class="mb-0">Código:</label>
+                        </div>
+
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control" th:field="*{idProveeedor}" th:readonly="true"/>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-sm-1 col-form-label text-sm-left pr-0">
+                            <label class="mb-0">Nombre del Proveedor:</label>
+                        </div>
+
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control" th:field="*{nombreProveedor}"
+                                   required/>
+                        </div>
+                    </div>
+
+
+                    <div class="form-group row">
+                        <div class="col-sm-1 col-form-label text-sm-left pr-0">
+                            <label class="mb-0">País</label>
+                        </div>
+                        <div class="col-sm-10">
+                            <select class="select2 form-control "
+                                    th:field="*{farPaises}"
+                                    data-allow-clear="true"
+                                    th:data-ajax--url="@{/farpais/s2}" required>
+                                <option th:if="${farProveedores.idProveeedor != null}"
+                                        th:value="${farProveedores.farPaises.idPais}"
+                                        th:text="${farProveedores.farPaises.nombrePais}"
+                                        selected="selected"></option>
+                            </select>
+                        </div>
+
+
+                    </div>
+
+
+
+                </div>
+            </div>
+
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group row">
+                        <div class="col-lg-1 col-sm-3">
+                            <label class="mb-0">Dirección</label>
+                        </div>
+
+                        <div class="col-lg-10 col-sm-7">
+                            <textarea class="form-control" th:field="*{direccion}"   rows="5" cols="172"> </textarea>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group row">
+                        <div class="col-sm-2 col-form-label text-sm-left pr-0">
+                            <label class="mb-0">Pers. Juridica:</label>
+                        </div>
+                        <div class="col-sm-10">
+                            <select class="form-control " th:field="*{personaJuridica}" required />
+                                <option value="SI" th:text="SI" ></option>
+                                <option value="NO" th:text="NO"></option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group row">
+                        <div class="col-sm-2 col-form-label text-sm-left">
+                            <label class="mb-0">Registro</label>
+                        </div>
+
+                        <div class="col-sm-8">
+                            <input type="text" class="form-control" th:field="*{creditoFiscal}" th:placeholder="REGISTRO" required/>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group row">
+                        <div class="col-sm-1 col-form-label text-sm-left pr-0">
+                            <label class="mb-0">T. Contrib</label>
+                        </div>
+
+                        <div class="col-sm-10">
+                            <select class="select2 form-control " data-allow-clear="true" th:field="*{farTiposContribuyentes}" th:data-ajax--url="@{/fartiposcontribuyentes/s2}" >
+                                <option th:if="${farProveedores.idProveeedor != null}"
+                                        th:value="${farProveedores.farTiposContribuyentes != null ? farProveedores.farTiposContribuyentes.idTipoContribuyente : ''}"
+                                        th:text="${farProveedores.farTiposContribuyentes != null ? farProveedores.farTiposContribuyentes.nombreTipoContribuyente : ''}"
+                                        selected="selected"></option>
+                            </select>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group row">
+                        <div class="col-sm-1 col-form-label text-sm-left pr-0">
+                            <label class="mb-0">Departamento</label>
+                        </div>
+
+                        <div class="col-sm-10">
+                            <select class="select2 form-control "
+                                    th:field="*{farDepartamento}"
+                                    data-allow-clear="true"
+                                    th:data-ajax--url="@{/fardepartamentos/s2}" >
+                                <option th:if="${farProveedores.idProveeedor != null }"
+                                        th:value="${farProveedores.farDepartamento != null ? farProveedores.farDepartamento.idDEpartamento: ''}"
+                                        th:text="${farProveedores.farDepartamento != null ? farProveedores.farDepartamento.nombreDepartamento : ''}"
+                                        selected="selected"></option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-sm-1 col-form-label text-sm-left">
+                            <label class="mb-0">Contacto</label>
+                        </div>
+
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control" th:field="*{contacto}" th:placeholder="CONTACTO"/>
+                        </div>
+                    </div>
+
+
+
+                </div>
+            </div>
+
+            <div class="row">
+
+                    <div class="col-md-6">
+
+                        <div class="form-group row">
+                            <div class="col-sm-2 col-form-label text-sm-left">
+                                <label class="mb-0">Tel&eacute;fono</label>
+                            </div>
+
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control" th:field="*{telefono1}" th:placeholder="TELEFONO"/>
+                            </div>
+                        </div>
+
+
+                        <div class="form-group row">
+                            <div class="col-sm-2 col-form-label text-sm-left">
+                                <label class="mb-0">Fax</label>
+                            </div>
+
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control" th:field="*{fax}" th:placeholder="FAX"/>
+                            </div>
+                        </div>
+
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="form-group row">
+                            <div class="col-sm-2 col-form-label text-sm-left">
+                                <label class="mb-0">Tel&eacute;fono 2</label>
+                            </div>
+
+                            <div class="col-sm-8">
+                                <input type="text" class="form-control" th:field="*{telefono2}" th:placeholder="TELEFONO"/>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <div class="col-sm-2 col-form-label text-sm-left">
+                                <label class="mb-0">@</label>
+                            </div>
+
+                            <div class="col-sm-8">
+                                <input type="email" class="form-control" th:field="*{email}" th:placeholder="EMAIL"/>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+
+
+
+            </div>
+
+
+            <div class="row">
+
+                <div class="col-md-12">
+
+
+
+
+                    <div class="form-group row">
+                        <div class="col-sm-1  text-sm-left">
+                            <label class="mb-0">Tipo Documento</label>
+                        </div>
+
+                        <div class="col-sm-10">
+                            <select class="select2 form-control "
+                                    th:field="*{tipoDocExtranjero}" data-allow-clear="true" th:data-ajax--url="@{/tipodoc/s2}" disabled>
+                                <option th:if="${farProveedores.idProveeedor != null }"
+                                        th:value="${farProveedores.tipoDocExtranjero != null ? farProveedores.tipoDocExtranjero.idDocExtranjero: ''}"
+                                        th:text="${farProveedores.tipoDocExtranjero != null ? farProveedores.tipoDocExtranjero.docextranjero: ''}"
+                                        selected="selected">
+
+                                </option>
+
+                            </select>
+                        </div>
+                    </div>
+
+
+
+                    <div class="form-group row">
+                        <div class="col-sm-1 col-form-label text-sm-left">
+                            <label class="mb-0">NIT</label>
+                        </div>
+
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control" th:field="*{nit}" th:placeholder="NIT" />
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-sm-1 col-form-label text-sm-left">
+                            <label class="mb-0">DUI</label>
+                        </div>
+
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control" th:field="*{dui}" th:placeholder="DUI"/>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-sm-1  text-sm-left">
+                            <label class="mb-0">Giro</label>
+                        </div>
+
+                        <div class="col-sm-10">
+                            <select class="select2 form-control "
+                                    th:field="*{farGirosEconomicos}" data-allow-clear="true" th:data-ajax--url="@{/giros/s2}" >
+                                <option th:if="${farProveedores.idProveeedor!= null }"
+                                        th:value="${farProveedores.farGirosEconomicos != null ? farProveedores.farGirosEconomicos.idGiro: ''}"
+                                        th:text="${farProveedores.farGirosEconomicos != null ? farProveedores.farGirosEconomicos.descripcion: ''}"
+                                        selected="selected">
+
+                                </option>
+
+                            </select>
+                        </div>
+                    </div>
+
+
+
+
+
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+
+                    <div class="form-group row">
+                        <div class="col-sm-2 col-form-label text-sm-left">
+                            <label class="mb-0">D&iacute;as Cr&eacute;dito</label>
+                        </div>
+
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control" th:field="*{diasCredito}" th:placeholder="INGRESAR"/>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-sm-2 col-form-label text-sm-left pr-0">
+                            <label class="mb-0">Tipo proveedor</label>
+                        </div>
+                        <div class="col-sm-10">
+                            <select class="select2 form-control "
+                                    th:field="*{farProveedoresTipos}"
+                                    data-allow-clear="true"
+                                    th:data-ajax--url="@{/proveedorestipos/s2}" required>
+                                <option th:if="${farProveedores.idProveeedor != null}"
+                                        th:value="${farProveedores.farProveedoresTipos != null ?farProveedores.farProveedoresTipos.idTipoProveedor :''}"
+                                        th:text="${farProveedores.farProveedoresTipos != null ?farProveedores.farProveedoresTipos.nombreTipoProveedor : ''}"
+                                        selected="selected"></option>
+                            </select>
+                        </div>
+
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group row">
+                        <div class="col-sm-1 col-form-label text-sm-right pr-0">
+                            <label class="mb-0">Activo:</label>
+                        </div>
+
+                        <div class="col-sm-9">
+                            <select class="form-control"
+                                    th:field="*{activo}" required>
+                                <option th:value="A" th:text="A"></option>
+                                <option th:value="I" th:text="I"></option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-sm-10 mx-5">
+                            <input class="col-sm-10 form-check-input" type="checkbox" th:field="*{esHomologado}" th:checked="${farProveedores.esHomologado == 1 ? 1 : 0}" th:value="null" />
+                            <label class="mb-0 mt-2 ml-2">Homologado</label>
+                        </div>
+
+                        <div class="col-sm-10 mx-5">
+                            <input class="col-sm-10 form-check-input" type="checkbox" th:field="*{emiteDte}" th:checked="${farProveedores.esHomologado == 1 ? 1 : 0}" th:value="null" />
+                            <label class="mb-0 mt-2 ml-2">Emite DTE</label>
+                        </div>
+                    </div>
+
+
+
+
+
+
+
+                </div>
+
+            </div>
+
+
+
+
+
+
+
+
+
+
+        </div>
+        <div class="modal-footer">
+            <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+    </form>
+
+</div>
+<th:block layout:fragment="vendor-scripts">
+    <th:block th:insert="pages/fragments/select2/scripts"/>
+    <th:block th:insert="pages/fragments/form/scripts"/>
+    <th:block th:insert="pages/farproveedores/scriptsform"/>
+
+</th:block>
+<th:block layout:fragment="custom-scripts">
+
+    <script type="text/javascript">
+        const FORM_PROVEEDOR = '#formProveedor';
+        $(FORM_PROVEEDOR).validate({
+            submitHandler: function (form) {
+                showConfirmMessage('Confirmar Guardado', function () {
+                    form.submit();
+                });
+            }
+        });
+    </script>
+
+</th:block>
+</body>
+</html>

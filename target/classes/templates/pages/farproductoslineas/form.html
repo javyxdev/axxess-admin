@@ -1,0 +1,41 @@
+<form id="lineasForm" th:action="@{/lineas/save}" method="post" xmlns:th="https://www.thymeleaf.org">
+    <div class="modal-body">
+        <input type="hidden" name="idLinea" />
+        <div class="form-group row">
+            <div class="col-sm-3 col-form-label text-sm-right pr-0">
+                <label class="mb-0">Nombre</label>
+            </div>
+
+            <div class="col-sm-9">
+                <input type="text" class="form-control" name="nombreLinea" readonly
+                       required/>
+            </div>
+        </div>
+        <div class="form-group row">
+            <div class="col-sm-3 col-form-label text-sm-right pr-0">
+                <label class="mb-0">Factor Frecuencia Compra</label>
+            </div>
+
+            <div class="col-sm-9">
+                <input type="number" step="any" class="form-control" name="factorFrecuenciaCompra"
+                       required/>
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <div class="col-sm-3 col-form-label text-sm-right pr-0">
+                <label class="mb-0">Factor Lead Time</label>
+            </div>
+
+            <div class="col-sm-9">
+                <input type="number" step="any" class="form-control" name="factorLeadTime"
+                       required/>
+            </div>
+        </div>
+
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+    </div>
+</form>

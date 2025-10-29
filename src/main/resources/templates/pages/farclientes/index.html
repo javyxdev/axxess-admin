@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html layout:decorate="~{layouts/main}" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="https://www.thymeleaf.org">
+<th:block layout:fragment="vendor-stylesheets">
+    <th:block th:insert="pages/fragments/datatables/stylesheet"/>
+    <th:block th:insert="pages/fragments/select2/stylesheet"/>
+</th:block>
+<head>
+    <title>Clientes</title>
+</head>
+<body>
+<div layout:fragment="body">
+    <div class="page-header pb-2 flex-column flex-sm-row align-items-start align-items-sm-center">
+        <h1 class="page-title text-primary-d2">
+            Listado de Clientes
+        </h1>
+        <div class="page-tools mt-3 mt-sm-0 mb-sm-n1">
+            <a class="btn btn-sm btn-primary"
+               th:href="@{/clientes/nuevo}">
+                Agregar Cliente
+                <i class="fa fa-plus"></i>
+            </a>
+        </div>
+    </div>
+
+
+
+    <div class="mx-md-2 ">
+        <th:block th:insert="layouts/fragments/service-response"/>
+        <div id="table-header" class=" justify-content-between px-2 py-25 border-b-1 brc-secondary-l1">
+
+        </div>
+
+        <th:block th:insert="pages/farclientes/table"/>
+
+    </div>
+    <form id="formDeleteClientes" th:action="@{/clientes/delete}" method="post">
+        <input type="hidden" name="idCliente" />
+    </form>
+
+
+
+
+</div>
+<th:block layout:fragment="vendor-scripts">
+    <th:block th:insert="pages/fragments/select2/scripts"/>
+    <th:block th:insert="pages/fragments/datatables/scripts"/>
+    <th:block th:insert="pages/fragments/form/scripts"/>
+</th:block>
+
+<th:block layout:fragment="custom-scripts">
+    <th:block th:insert="pages/farclientes/scripts"/>
+</th:block>
+
+</body>
+</html>

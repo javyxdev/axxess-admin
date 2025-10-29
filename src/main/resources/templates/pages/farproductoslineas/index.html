@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html layout:decorate="~{layouts/main}" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="https://www.thymeleaf.org">
+<th:block layout:fragment="vendor-stylesheets">
+    <th:block th:insert="pages/fragments/datatables/stylesheet"/>
+    <th:block th:insert="pages/fragments/select2/stylesheet"/>
+</th:block>
+<head>
+    <title>L&iacute;neas de Productos</title>
+</head>
+<body>
+<div layout:fragment="body">
+    <div class="page-header pb-2 flex-column flex-sm-row align-items-start align-items-sm-center">
+        <h1 class="page-title text-primary-d2">
+            Listado de L&iacute;neas de Productos
+        </h1>
+    </div>
+
+    <div class="mx-md-2 ">
+        <div id="table-header" class=" justify-content-between px-2 py-25 border-b-1 brc-secondary-l1">
+
+        </div>
+
+        <th:block th:insert="pages/farproductoslineas/table"/>
+
+    </div>
+    <div class="modal fade" id="editModal" tabindex="-1" role="dialog" aria-labelledby="editarLineaLabel"
+         aria-hidden="true">
+        <div class="modal-dialog " role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editarLineaLabel">Editar L&iacute;nea</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <th:block th:insert="pages/farproductoslineas/form"/>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block layout:fragment="vendor-scripts">
+    <th:block th:insert="pages/fragments/select2/scripts"/>
+    <th:block th:insert="pages/fragments/datatables/scripts"/>
+    <th:block th:insert="pages/fragments/form/scripts"/>
+</th:block>
+<th:block layout:fragment="custom-scripts">
+    <th:block th:insert="pages/farproductoslineas/scripts"/>
+</th:block>
+</body>
+</html>

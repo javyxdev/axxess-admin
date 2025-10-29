@@ -1,0 +1,47 @@
+<form id="productoPromoValidezForm" th:action="@{/promociones-validez/save}" method="post"
+      xmlns:th="https://www.thymeleaf.org">
+    <div class="modal-body">
+        <input type="hidden" name="idProductoPromocionValidez"/>
+        <div class="form-group row">
+            <div class="col-sm-3 col-form-label text-sm-right pr-0">
+                <label class="mb-0" for="fechaInicio">Fecha Inicio</label>
+            </div>
+
+            <div class="col-sm-9">
+                <input type="text" class="form-control datepicker" name="fechaInicio" id="fechaInicio" required/>
+            </div>
+        </div>
+        <div class="form-group row">
+            <div class="col-sm-3 col-form-label text-sm-right pr-0">
+                <label class="mb-0" for="horaInicio" >Hora Inicio</label>
+            </div>
+
+            <div class="col-sm-9">
+                <input type="text" class="form-control timepicker" name="horaInicio" id="horaInicio"/>
+            </div>
+        </div>
+        <div class="form-group row">
+            <div class="col-sm-3 col-form-label text-sm-right pr-0">
+                <label for="fechaFin" class="mb-0">Fecha Fin</label>
+            </div>
+
+            <div class="col-sm-9">
+                <input type="text" class="form-control datepicker" name="fechaFin" id="fechaFin" />
+            </div>
+        </div>
+        <div class="form-group row">
+            <div class="col-sm-3 col-form-label text-sm-right pr-0">
+                <label for="horaFin" class="mb-0">Hora Fin</label>
+            </div>
+
+            <div class="col-sm-9">
+                <input type="text" class="form-control timepicker" name="horaFin" id="horaFin"/>
+            </div>
+        </div>
+
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+    </div>
+</form>

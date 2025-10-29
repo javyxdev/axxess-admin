@@ -1,0 +1,100 @@
+<!-- include common vendor scripts  -->
+<script type="text/javascript" th:src="@{/vendor/jquery/dist/jquery.min.js}"></script>
+<script type="text/javascript" th:src="@{/vendor/popper.js/dist/umd/popper.min.js}"></script>
+<script type="text/javascript" th:src="@{/vendor/bootstrap/dist/js/bootstrap.min.js}"></script>
+<script type="text/javascript" th:src="@{/vendor/sweetalert2/dist/sweetalert2.all.min.js}"></script>
+<!-- include vendor scripts used in current page -->
+<th:block layout:fragment="vendor-scripts"/>
+<!-- include Ace script -->
+<script type="text/javascript" th:src="@{/js/ace.min.js}"></script>
+<script type="text/javascript" th:src="@{/js/jquery.spring-friendly.min.js}"></script>
+<script type="text/javascript" th:inline="javascript" xmlns:th="https://www.thymeleaf.org">
+    const CURRENCY = /*[[#{defaultCurrency}]]*/'$';
+
+    const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+            confirmButton: 'btn btn-success mx-2',
+            cancelButton: 'btn btn-danger mx-2'
+        },
+        buttonsStyling: false
+    });
+
+    function showConfirmMessage(text, callbackConfirm, title = null) {
+
+        swalWithBootstrapButtons.fire({
+            title: title || /*[[#{swalTitle}]]*/'',
+            text: text || /*[[#{swalText}]]*/'',
+            type: 'warning',
+            showCancelButton: true,
+            scrollbarPadding: false,
+            confirmButtonText: /*[[#{swalConfirmButtonText}]]*/'',
+            cancelButtonText:  /*[[#{swalCancelButtonText}]]*/''
+        }).then(function (result) {
+            if (result.value) {
+                isFunction(callbackConfirm) ? callbackConfirm() : null;
+            } else if (
+                result.dismiss === Swal.DismissReason.cancel
+            ) {
+                swalWithBootstrapButtons.fire(
+                    /*[[#{swalTitleCanceled}]]*/'',
+                    /*[[#{swalTextCanceled}]]*/'',
+                    'error'
+                )
+            }
+        });
+    }
+
+    function ajaxPostCall(url, data, messageSuccess = null, successCallback = null, fireSwal = true, fireSwalError = true) {
+        $.ajax({
+            data: data,
+            url: url,
+            type: 'POST',
+            success: function (result) {
+                if (result.success === true) {
+                    if(fireSwal){
+                        swalWithBootstrapButtons.fire(
+                            /*[[#{swalDefaultTitleSucces}]]*/'',
+                            messageSuccess || /*[[#{swalDefaultTextSucces}]]*/ result.message,
+                            'success'
+                        )
+                    }else{
+                        console.info(messageSuccess || /*[[#{swalDefaultTextSucces}]]*/ result.message);
+                    }
+                    isFunction(successCallback) ? successCallback(result) : null;
+                } else {
+                    if(fireSwalError) {
+                        swalWithBootstrapButtons.fire(
+                            /*[[#{swalDefaultTitleError}]]*/'',
+                            result.message || /*[[#{swalDefaultTextError}]]*/ result.message,
+                            'error'
+                        )
+                    }else{
+                        console.info( result.message || /*[[#{swalDefaultTextError}]]*/ result.message);
+                    }
+                }
+            },
+            error: function (x, e, thrownError) {
+                //TODO:handle errors on ajax
+                swalWithBootstrapButtons.fire(
+                    /*[[#{swalDefaultTitleError}]]*/'',
+                    /*[[#{swalDefaultTextError}]]*/'',
+                    'error'
+                )
+            }
+        });
+    }
+
+    function isFunction(functionToCheck) {
+        return functionToCheck && {}.toString.call(functionToCheck) === '[object Function]';
+    }
+
+
+    jQuery(function ($) {
+        $(".nav-item.active").each(function (index) {
+            $(this).parents('.submenu.collapse').addClass('show')
+            $(this).parents('.nav-item').addClass('open')
+        });
+    });
+</script>
+<!-- include custom page scripts -->
+<th:block layout:fragment="custom-scripts"/>
